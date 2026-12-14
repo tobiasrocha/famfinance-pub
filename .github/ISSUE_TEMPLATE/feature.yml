@@ -1,0 +1,22 @@
+name: Nova funcionalidade
+description: Proponha uma funcionalidade; ela é discutida antes de virar código
+labels: ["feature"]
+body:
+  - type: textarea
+    id: necessidade
+    attributes:
+      label: Qual problema isto resolve e para quem (administrador, adulto ou filho)
+    validations:
+      required: true
+  - type: input
+    id: processo
+    attributes:
+      label: Processo de origem (FFN-PR-xx), se já existir
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Como imagina que funcione
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Como saberemos que funcionou (critérios de aceite)

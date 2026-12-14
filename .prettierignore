@@ -1,0 +1,18 @@
+node_modules
+dist
+dist-test
+.wrangler
+coverage
+playwright-report
+pnpm-lock.yaml
+
+# Documentação, templates e conteúdo de ajuda ficam fora deste gate de formatação.
+*.md
+.claude/**
+.github/**
+specs/**
+content/**
+assets/**
+commitlint.config.js
+
+dist-tipos/

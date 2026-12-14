@@ -1,0 +1,75 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/montserrat";
+@import "tailwindcss";
+
+/* @design-tokens */
+
+@layer base {
+  body {
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility botao {
+  @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-surface px-4 font-medium disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50;
+}
+@utility botao-primario {
+  @apply botao border-primary bg-primary text-on-primary;
+}
+@utility link {
+  @apply text-primary underline underline-offset-2;
+}
+
+@layer components {
+  /* Markdown dos artigos. */
+  .artigo {
+    @apply wrap-break-word;
+  }
+  .artigo :is(h2, h3, h4) {
+    @apply mt-6 mb-2;
+  }
+  .artigo h2 {
+    @apply text-2xl;
+  }
+  .artigo h3 {
+    @apply text-lg;
+  }
+  .artigo :is(p, ul, ol, blockquote) {
+    @apply my-3;
+  }
+  .artigo ul {
+    @apply list-disc pl-6;
+  }
+  .artigo ol {
+    @apply list-decimal pl-6;
+  }
+  .artigo a {
+    @apply link;
+  }
+  .artigo blockquote {
+    @apply border-l-4 border-border pl-4 text-text-muted;
+  }
+}
+
+/* Trava a rolagem atrás de um diálogo aberto (ver BotaoAjudaContextual). */
+html:has([role="dialog"]) {
+  overflow: hidden;
+}

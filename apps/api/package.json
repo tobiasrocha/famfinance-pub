@@ -1,0 +1,18 @@
+{
+  "name": "@famfinance/api",
+  "private": true,
+  "version": "0.0.0",
+  "description": "FamFinance — Worker único: API Hono (/api/v1/*) e domínio sem frameworks.",
+  "type": "module",
+  "dependencies": {
+    "@famfinance/core": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.23",
+    "jose": "6.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261205.1",
+    "@types/node": "26.6.11"
+  }
+}

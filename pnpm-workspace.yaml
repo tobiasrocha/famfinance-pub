@@ -1,0 +1,21 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+allowBuilds:
+  esbuild: true
+  workerd: true
+minimumReleaseAgeExclude:
+  - "@cloudflare/workers-types@5.20261205.1"
+  - "@typescript-eslint/eslint-plugin@8.75.0"
+  - "@typescript-eslint/parser@8.75.0"
+  - "@typescript-eslint/project-service@8.75.0"
+  - "@typescript-eslint/scope-manager@8.75.0"
+  - "@typescript-eslint/tsconfig-utils@8.75.0"
+  - "@typescript-eslint/type-utils@8.75.0"
+  - "@typescript-eslint/types@8.75.0"
+  - "@typescript-eslint/typescript-estree@8.75.0"
+  - "@typescript-eslint/utils@8.75.0"
+  - "@typescript-eslint/visitor-keys@8.75.0"
+  - "@cloudflare/workers-utils@0.62.0"
+  - miniflare@5.20261203.0-beta
+  - wrangler@4.171.1

@@ -1,0 +1,137 @@
+/** Telas, menu e artigo de ajuda de cada caminho (FFN-12). Telas de finanças são de adultos. */
+import { Aviso } from "./componentes/Estados";
+import { Link } from "./navegacao";
+import { EsteAparelho } from "./rotas/configuracoes/EsteAparelho";
+import { PaginaConfiguracoes } from "./rotas/configuracoes/PaginaConfiguracoes";
+import { PaginaContas } from "./rotas/contas/PaginaContas";
+import { PaginaLancamentos } from "./rotas/lancamentos/PaginaLancamentos";
+import { PaginaPainel } from "./rotas/painel/PaginaPainel";
+
+export interface ItemDeMenu {
+  para: string;
+  titulo: string;
+  atual: boolean;
+  /** Só na barra do celular, ou só no menu lateral. */
+  onde?: "celular" | "lateral";
+}
+
+export function itensDoMenu(caminho: string, papel: string, comAjuda: boolean): ItemDeMenu[] {
+  const adulto = papel !== "filho";
+  const em = (raiz: string) => caminho === raiz || caminho.startsWith(`${raiz}/`);
+  const ajuda = { para: "/ajuda", titulo: "Ajuda", atual: em("/ajuda") };
+  const configuracoes = {
+    para: "/configuracoes",
+    titulo: "Configurações",
+    atual: em("/configuracoes"),
+  };
+  if (!adulto) {
+    return [
+      { para: "/", titulo: "Início", atual: caminho === "/" },
+      configuracoes,
+      ...(comAjuda ? [ajuda] : []),
+    ];
+  }
+  return [
+    { para: "/", titulo: "Painel", atual: caminho === "/" },
+    { para: "/lancamentos", titulo: "Lançamentos", atual: em("/lancamentos") },
+    { para: "/contas", titulo: "Contas", atual: em("/contas"), onde: "lateral" },
+    { ...configuracoes, onde: "lateral" as const },
+    ...(comAjuda ? [{ ...ajuda, onde: "lateral" as const }] : []),
+    {
+      para: "/mais",
+      titulo: "Mais",
+      atual: em("/mais") || em("/contas") || em("/configuracoes") || em("/ajuda"),
+      onde: "celular",
+    },
+  ];
+}
+
+export function artigoDaTela(caminho: string, papel: string): string {
+  if (caminho.startsWith("/ajuda")) return "comum/primeiros-passos";
+  if (papel === "filho") return "filho/guia";
+  if (caminho === "/configuracoes" && papel === "administrador") return "administrador/guia";
+  return caminho === "/lancamentos" ? "adulto/lancar-despesa" : "adulto/guia";
+}
+
+const TITULOS: Record<string, string> = {
+  "/lancamentos": "Lançamentos",
+  "/contas": "Contas",
+  "/mais": "Mais",
+};
+
+export function Tela(props: {
+  caminho: string;
+  papel: string;
+  usuarioId: string;
+  comAjuda: boolean;
+}) {
+  const { caminho, papel, comAjuda } = props;
+  const adulto = papel !== "filho";
+  const administrador = papel === "administrador";
+
+  if (caminho === "/" && adulto) return <PaginaPainel />;
+  if (caminho === "/") {
+    return (
+      <>
+        <h1 className="text-3xl">Início</h1>
+        <p className="mt-2">As telas de finanças chegam nas próximas versões.</p>
+      </>
+    );
+  }
+
+  if (caminho === "/contas" && adulto) return <PaginaContas />;
+  if (caminho === "/lancamentos" && adulto) return <PaginaLancamentos />;
+  if (caminho === "/configuracoes") {
+    if (administrador) return <PaginaConfiguracoes usuarioId={props.usuarioId} />;
+    // Adulto e filho só têm a seção "Este aparelho"; o resto é do administrador.
+    return (
+      <>
+        <h1 className="text-3xl">Configurações</h1>
+        <EsteAparelho />
+      </>
+    );
+  }
+
+  const titulo = TITULOS[caminho];
+  if (titulo === undefined) {
+    return (
+      <>
+        <h1 className="text-3xl">Página não encontrada</h1>
+        <p className="mt-2">
+          <Link para="/" className="link">
+            Voltar ao início
+          </Link>
+        </p>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <h1 className="text-3xl">{titulo}</h1>
+      {!adulto ? (
+        <Aviso>Esta área é só para adultos.</Aviso>
+      ) : (
+        <ul className="mt-4 space-y-2">
+          <li>
+            <Link para="/contas" className="botao w-full">
+              Contas
+            </Link>
+          </li>
+          <li>
+            <Link para="/configuracoes" className="botao w-full">
+              Configurações
+            </Link>
+          </li>
+          {comAjuda && (
+            <li>
+              <Link para="/ajuda" className="botao w-full">
+                Ajuda
+              </Link>
+            </li>
+          )}
+        </ul>
+      )}
+    </>
+  );
+}

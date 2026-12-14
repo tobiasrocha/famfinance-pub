@@ -1,0 +1,65 @@
+{
+  "$description": "Design tokens do FamFinance. Cores da marca [EXTRAÍDO dos logos do usuário]; neutros, semânticas e cores de gráfico [PROPOSTA] com contraste validado (WCAG 2.2 AA). Nenhuma cor ou fonte fora deste arquivo.",
+  "version": "0.1.1",
+  "color": {
+    "light": {
+      "background": "#F7F9FC",
+      "surface": "#FFFFFF",
+      "text": "#06182A",
+      "textMuted": "#425466",
+      "primary": "#0078B4",
+      "onPrimary": "#FFFFFF",
+      "brandBlue": "#0084C6",
+      "border": "#8391A4",
+      "success": "#0B7A3E",
+      "warning": "#8A5A00",
+      "error": "#B3261E",
+      "info": "#0078B4"
+    },
+    "dark": {
+      "background": "#0A1A36",
+      "surface": "#102544",
+      "text": "#E0E2E8",
+      "textMuted": "#C0C6D0",
+      "primary": "#40B8E8",
+      "onPrimary": "#0A1A36",
+      "brandBlue": "#40B8E8",
+      "border": "#5B7090",
+      "success": "#4CD58A",
+      "warning": "#F2B84B",
+      "error": "#FF8A80",
+      "info": "#40B8E8"
+    },
+    "chart": {
+      "light": ["#2563C9", "#6B3FC9", "#B02FA0", "#C2410C", "#8A5A00"],
+      "dark": ["#5AA0FF", "#A69CFD", "#E58BD8", "#F59E7A", "#E8B04A"]
+    },
+    "brandGradient": ["#347FDC", "#7A4BD6", "#D65BC8", "#F59E7A", "#E8B04A"]
+  },
+  "font": {
+    "heading": "Montserrat, system-ui, sans-serif",
+    "body": "Inter, system-ui, sans-serif",
+    "mono": "ui-monospace, SFMono-Regular, Menlo, monospace",
+    "scale": {
+      "xs": "0.75rem",
+      "sm": "0.875rem",
+      "base": "1rem",
+      "lg": "1.125rem",
+      "xl": "1.25rem",
+      "2xl": "1.5rem",
+      "3xl": "1.875rem",
+      "4xl": "2.25rem"
+    },
+    "weight": { "regular": 400, "medium": 500, "semibold": 600, "bold": 700 },
+    "lineHeight": { "tight": 1.2, "normal": 1.5 }
+  },
+  "space": { "unit": "4px", "scale": [0, 4, 8, 12, 16, 24, 32, 48, 64] },
+  "radius": { "sm": "6px", "md": "10px", "lg": "16px", "full": "9999px" },
+  "shadow": {
+    "sm": "0 1px 2px rgba(6, 24, 42, 0.12)",
+    "md": "0 4px 12px rgba(6, 24, 42, 0.16)"
+  },
+  "breakpoint": { "mobile": "0", "tablet": "600px", "desktop": "1024px" },
+  "touchTarget": { "min": "44px" },
+  "motion": { "fast": "120ms", "normal": "200ms", "respectReducedMotion": true }
+}

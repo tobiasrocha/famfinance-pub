@@ -1,0 +1,18 @@
+name: Débito técnico
+description: Melhoria interna sem mudança de comportamento
+labels: ["debito-tecnico"]
+body:
+  - type: textarea
+    id: situacao
+    attributes:
+      label: Situação atual e o risco de deixar como está
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+  - type: input
+    id: adr
+    attributes:
+      label: ADR relacionado (FFN-ADR-xxx), se houver

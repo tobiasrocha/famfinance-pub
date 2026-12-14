@@ -1,0 +1,157 @@
+# CD manual do FamFinance (FFN-15): só o administrador dispara (workflow_dispatch).
+# O ambiente `production` exige aprovação do administrador e só aceita o branch `main` (repositório público):
+# dispare com `gh workflow run cd.yml --ref main -f ref=vX.Y.Z`. Três camadas impedem código de terceiros
+# com os secrets: o arquivo do workflow vem da main protegida, a tag precisa ser a mais recente já
+# mesclada na main, e o administrador aprova a execução.
+# Secrets do ambiente `production`: CLOUDFLARE_API_TOKEN (escopo mínimo), CLOUDFLARE_ACCOUNT_ID,
+# CF_ACCESS_CLIENT_ID e CF_ACCESS_CLIENT_SECRET (service token do Access, para a fumaça) e os cinco
+# valores de produção que ficam fora do repositório: FFN_ADMIN_BOOTSTRAP_EMAIL, FFN_ACCESS_AUD,
+# FFN_ACCESS_TEAM_DOMAIN, FFN_D1_DATABASE_ID e FFN_APP_HOST (FFN-ADR-017). São secrets, e não
+# variables, porque o wrangler imprime os valores e só secrets são mascarados no log.
+name: cd
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag de release a publicar (ex.: v0.26.0); só vX.Y.Z já mesclada na main"
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+jobs:
+  deploy-prod:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Validar a ref
+        # A entrada chega por variável de ambiente, nunca dentro do script.
+        run: |
+          if ! [[ "$REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::A ref precisa ser uma tag de release no formato vX.Y.Z."
+            exit 1
+          fi
+        env:
+          REF: ${{ inputs.ref }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Conferir que a tag está na main
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::A tag não está na main; só se publica o que já foi mesclado e revisado."
+            exit 1
+          fi
+          # Uma tag antiga reaplicaria código velho sobre um banco já migrado.
+          latest=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --merged origin/main --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)
+          if [ "$latest" != "$REF" ]; then
+            echo "::error::Só se publica a tag de release mais recente da main."
+            exit 1
+          fi
+          # O release-please sobe a versão do package.json no commit de release.
+          version=$(jq -r .version package.json)
+          if [ "$version" != "${REF#v}" ]; then
+            echo "::error::A versão do package.json na tag não é a da tag; só se publica o commit de release."
+            exit 1
+          fi
+        env:
+          REF: ${{ inputs.ref }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - name: Mascarar variantes dos valores
+        # O mascaramento do GitHub só cobre a string inteira. O wrangler imprime valor com 40
+        # caracteres ou mais como os 37 primeiros + "...", então o prefixo e a forma codificada
+        # também são mascarados (o log do repositório público é aberto).
+        run: |
+          for v in "$FFN_ADMIN_BOOTSTRAP_EMAIL" "$FFN_ACCESS_AUD" "$FFN_ACCESS_TEAM_DOMAIN" "$FFN_D1_DATABASE_ID" "$FFN_APP_HOST"; do
+            [ -n "$v" ] || continue
+            echo "::add-mask::$(printf %s "$v" | jq -sRr @uri)"
+            if [ "${#v}" -ge 40 ]; then
+              echo "::add-mask::${v:0:37}"
+            fi
+          done
+        env:
+          FFN_ADMIN_BOOTSTRAP_EMAIL: ${{ secrets.FFN_ADMIN_BOOTSTRAP_EMAIL }}
+          FFN_ACCESS_AUD: ${{ secrets.FFN_ACCESS_AUD }}
+          FFN_ACCESS_TEAM_DOMAIN: ${{ secrets.FFN_ACCESS_TEAM_DOMAIN }}
+          FFN_D1_DATABASE_ID: ${{ secrets.FFN_D1_DATABASE_ID }}
+          FFN_APP_HOST: ${{ secrets.FFN_APP_HOST }}
+      - name: Gerar wrangler.toml
+        # Falha, sem publicar, se faltar secret; a mensagem cita só o nome do marcador.
+        run: node scripts/gerar-wrangler-toml.ts && test -s wrangler.toml
+        env:
+          FFN_ADMIN_BOOTSTRAP_EMAIL: ${{ secrets.FFN_ADMIN_BOOTSTRAP_EMAIL }}
+          FFN_ACCESS_AUD: ${{ secrets.FFN_ACCESS_AUD }}
+          FFN_ACCESS_TEAM_DOMAIN: ${{ secrets.FFN_ACCESS_TEAM_DOMAIN }}
+          FFN_D1_DATABASE_ID: ${{ secrets.FFN_D1_DATABASE_ID }}
+          FFN_APP_HOST: ${{ secrets.FFN_APP_HOST }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Conferir a configuração (só o resultado, nunca os valores)
+        run: |
+          # O id sai da API pelo nome do banco, e não do wrangler.toml gerado do próprio secret.
+          if ! lista=$(pnpm exec wrangler d1 list --json 2>/dev/null); then
+            echo "::error::O wrangler não conseguiu listar os bancos (token sem permissão ou falha de rede)."
+            exit 1
+          fi
+          id=$(printf %s "$lista" | jq -r --arg n famfinance-prod '[.[] | select(.name == $n) | .uuid][0] // empty' 2>/dev/null) || id=""
+          if [ -z "$id" ]; then
+            echo "::error::Nenhum banco chamado famfinance-prod foi encontrado na conta."
+            exit 1
+          fi
+          if [ "$id" != "$FFN_D1_DATABASE_ID" ]; then
+            echo "::error::O id do banco famfinance-prod não corresponde ao secret FFN_D1_DATABASE_ID."
+            exit 1
+          fi
+          host=$(printf %s "$FFN_ACCESS_TEAM_DOMAIN" | sed -e 's#^https://##' -e 's#/*$##')
+          code=$(curl --silent --max-time 20 --retry 3 --retry-delay 5 --retry-all-errors -o /dev/null -w '%{http_code}' "https://$host/cdn-cgi/access/certs" || true)
+          if [ "$code" != "200" ]; then
+            echo "::error::O domínio do time do Access não devolveu os certificados (HTTP $code; 000 é falha de rede)."
+            exit 1
+          fi
+          echo "Configuração conferida: banco e certificados do Access."
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          FFN_D1_DATABASE_ID: ${{ secrets.FFN_D1_DATABASE_ID }}
+          FFN_ACCESS_TEAM_DOMAIN: ${{ secrets.FFN_ACCESS_TEAM_DOMAIN }}
+      - name: Migrations do D1 (expand, migrate, contract; compatíveis com a versão anterior)
+        run: pnpm exec wrangler d1 migrations apply famfinance-prod --remote
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Deploy do Worker
+        id: deploy
+        run: pnpm exec wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Teste de fumaça
+        run: |
+          url=https://$FFN_APP_HOST/api/v1/saude
+          # O primeiro deploy espera o DNS e o certificado do domínio.
+          # Só o código HTTP vai para o log: nunca os cabeçalhos com o token.
+          status=$(curl --silent --show-error --retry 12 --retry-delay 10 --retry-all-errors --fail-with-body             -H "CF-Access-Client-Id: $ACCESS_ID" -H "CF-Access-Client-Secret: $ACCESS_SECRET"             -o saude.json -w '%{http_code}' "$url") || true
+          if [ "$status" != "200" ] || ! grep -q '"status":"ok"' saude.json; then
+            echo "::error::Fumaça falhou com HTTP $status. 302 ou 403: o Access recusou o service token (confira a política Service Auth e os segredos CF_ACCESS_*)."
+            exit 1
+          fi
+          # Sem o service token, o Access precisa barrar antes de chegar ao Worker.
+          if [ "$(curl --silent -o /dev/null -w '%{http_code}' "$url")" = "200" ]; then
+            echo "::error::O endereço respondeu sem passar pelo Cloudflare Access."
+            exit 1
+          fi
+        env:
+          FFN_APP_HOST: ${{ secrets.FFN_APP_HOST }}
+          ACCESS_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          ACCESS_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+      - name: Rollback se o teste de fumaça falhar
+        if: failure() && steps.deploy.outcome == 'success'
+        run: pnpm exec wrangler rollback --yes --message "fumaça falhou"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

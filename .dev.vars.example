@@ -1,0 +1,11 @@
+# Copie para .dev.vars (ignorado pelo Git). Só valores de desenvolvimento; nunca valores de produção.
+ENVIRONMENT=development
+ACCESS_TEAM_DOMAIN=
+ACCESS_AUD=
+ACCESS_ADMIN_REQUIRE_GOOGLE=true
+ADMIN_BOOTSTRAP_EMAIL=admin@example.com
+DEV_FAKE_USER_EMAIL=
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=
+EMAIL_FROM=

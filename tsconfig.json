@@ -1,0 +1,12 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./apps/api" },
+    { "path": "./apps/api/test" },
+    { "path": "./apps/web" },
+    { "path": "./apps/web/test" },
+    { "path": "./packages/core" },
+    { "path": "./scripts" },
+    { "path": "./e2e" }
+  ]
+}

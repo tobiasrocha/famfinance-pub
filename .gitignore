@@ -1,0 +1,47 @@
+# dependências e builds
+node_modules/
+dist/
+dist-test/
+dist-tipos/
+*.tsbuildinfo
+.wrangler/
+.turbo/
+coverage/
+playwright-report/
+test-results/
+
+# segredos e ambiente local
+/wrangler.toml
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+secrets/
+
+# extratos e dados reais: nunca versionar
+*.ofx
+*.qfx
+apps/api/test/fixtures/extratos-reais/
+exports/
+
+# sistema e editores
+.DS_Store
+Thumbs.db
+.idea/
+*.log
+
+# caches e pacotes
+.pnpm-store/
+.eslintcache
+.vite/
+*.tgz
+
+# agentes do Claude Code (cópias de trabalho e temporários)
+.claude/worktrees/
+.claude/tmp/
+.claude/settings.local.json
+
+# build
+build/

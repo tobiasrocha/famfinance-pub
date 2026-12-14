@@ -1,0 +1,65 @@
+# wrangler.toml.example — modelo do wrangler.toml de produção do FamFinance (FFN-06, FFN-15, FFN-ADR-017).
+# Cópia fiel do arquivo de produção, com marcadores FFN_* entre chaves e cifrão só nos cinco valores sensíveis.
+# O arquivo real (wrangler.toml) não é versionado: o CD o gera com `node scripts/gerar-wrangler-toml.ts`,
+# a partir dos secrets do ambiente `production`; no CI e no desenvolvimento local use `--ficticio`.
+# Mudou binding, cron ou variável? Mude aqui no mesmo PR; este modelo é a produção.
+name = "famfinance"
+main = "apps/api/src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+routes = [{ pattern = "${FFN_APP_HOST}", custom_domain = true }]
+
+# Artigos da Central de Ajuda entram no pacote do Worker como texto (FFN-22).
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true
+
+[assets]
+directory = "apps/web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[vars]
+ENVIRONMENT = "production"
+ADMIN_METODO_LOGIN = "exigir"  # "observar" ou "exigir" (administrador só por Google; FFN-ADR-015); ausente = exigir
+ADMIN_BOOTSTRAP_EMAIL = "${FFN_ADMIN_BOOTSTRAP_EMAIL}"  # nasce como administrador no primeiro acesso (FFN-ADR-005)
+# Valores do Cloudflare Access: o CD os traz dos secrets do ambiente `production` (FFN-ADR-017);
+# usados pelo middleware de autenticação.
+ACCESS_AUD = "${FFN_ACCESS_AUD}"
+ACCESS_TEAM_DOMAIN = "${FFN_ACCESS_TEAM_DOMAIN}"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "famfinance-prod"
+database_id = "${FFN_D1_DATABASE_ID}"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "ARQUIVOS"
+bucket_name = "famfinance-arquivos"
+
+[[queues.producers]]
+binding = "FILA_IMPORTACOES"
+queue = "importacoes"
+
+[[queues.producers]]
+binding = "FILA_NOTIFICACOES"
+queue = "notificacoes"
+
+# Cron diário às 6h UTC (3h em São Paulo): cópia do banco no R2 (FFN-RNF-003).
+[triggers]
+crons = ["0 6 * * *"]
+
+# [[queues.consumers]] fica de fora até existir um handler queue() real: FFN-ADR-002
+# trata entrypoint sem uso real como vulnerabilidade.
+
+[observability]
+enabled = true
+# FFN-16: sem PII. Os logs de invocação trariam URL e cabeçalhos (inclusive o JWT do Access).
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false

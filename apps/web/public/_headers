@@ -1,0 +1,7 @@
+# FFN-07: cabeçalhos das telas, aplicados pela Cloudflare aos assets (a API tem os seus no Worker).
+/*
+  Content-Security-Policy: default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()
