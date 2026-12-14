@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.28.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.27.0...v0.28.0) (2026-12-14)
+
+
+### Features
+
+* **lancamentos:** consumo por categoria no mes (FFN-B-026) ([f9d4ca3](https://github.com/tobiasrocha/famfinance-pub/commit/f9d4ca36064dd8669db8eee45a315a4e79751449))
+* **orcamento:** API de orcamento por categoria e mes (FFN-B-026) ([e0a45b3](https://github.com/tobiasrocha/famfinance-pub/commit/e0a45b31758d6285d0aa74801a6bff065adb0b2f))
+* **orcamento:** orcamento por categoria e mes (FFN-B-026) ([350c832](https://github.com/tobiasrocha/famfinance-pub/commit/350c832baa6a9b066a4bfe080c1039fb3cf0ced6))
+* **orcamento:** tabela orcamentos (FFN-B-026) ([6cc0d63](https://github.com/tobiasrocha/famfinance-pub/commit/6cc0d6325cdba0b8ae1e7e2515eea23c707fd9bf))
+* **web:** tela de orçamento por categoria e mês (FFN-B-026) ([1627aa6](https://github.com/tobiasrocha/famfinance-pub/commit/1627aa62ed258afa793eb01d2e52b73bc5b23caa))
+
+
+### Bug Fixes
+
+* **web:** anuncio de cada salvamento e mensagem do limite maximo no orcamento (FFN-B-026) ([27b26b5](https://github.com/tobiasrocha/famfinance-pub/commit/27b26b5c20dcfd2f859ae6f97d39e6ab1e9a26be))
+
 ## [0.27.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.26.0...v0.27.0) (2026-12-14)
 
 
