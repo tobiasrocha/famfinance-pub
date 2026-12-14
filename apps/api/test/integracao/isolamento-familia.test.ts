@@ -51,6 +51,8 @@ const ROTAS_COBERTAS = [
   "GET /api/v1/orcamentos",
   "PUT /api/v1/orcamentos",
   "POST /api/v1/orcamentos/copia",
+  "GET /api/v1/metas",
+  "POST /api/v1/metas",
 ];
 
 const CONTA_A = "01JFFNC0NTAA00000000000001";
@@ -95,6 +97,7 @@ async function fotografiaDaFamiliaA() {
     "transferencias",
     "ajustes_saldo",
     "orcamentos",
+    "metas",
   ];
   return Promise.all(
     tabelas.map(
@@ -125,6 +128,7 @@ beforeEach(async () => {
     `INSERT INTO usuarios VALUES ('${id}', '${familia}', '${nome}', '${email}', '${papel}', 1, '2026-01-01')`;
   await db.batch(
     [
+      "DELETE FROM metas",
       "DELETE FROM orcamentos",
       "DELETE FROM anexos",
       "DELETE FROM ajustes_saldo",
@@ -190,8 +194,14 @@ beforeEach(async () => {
       `INSERT INTO orcamentos VALUES ('orc-a', 'fam-a', '${CATEGORIA_A}', '2026-12', 150000)`,
     )
     .run();
+  await db
+    .prepare(
+      `INSERT INTO metas VALUES ('meta-a', 'fam-a', 'Nome A viagem', '${CONTA_A}', 800000, NULL,
+         '2026-12-07')`,
+    )
+    .run();
   antes = await fotografiaDaFamiliaA();
-  expect(antes.map((linhas) => linhas.length)).toEqual([2, 4, 1, 1, 1, 35, 1, 1, 1, 1]);
+  expect(antes.map((linhas) => linhas.length)).toEqual([2, 4, 1, 1, 1, 35, 1, 1, 1, 1, 1]);
 });
 
 describe("FFN-ADR-007 — isolamento entre famílias", () => {
@@ -222,6 +232,7 @@ describe("FFN-ADR-007 — isolamento entre famílias", () => {
     "/api/v1/lancamentos",
     "/api/v1/transferencias?mes=2026-12",
     "/api/v1/orcamentos?mes=2026-12",
+    "/api/v1/metas",
   ])("FFN-08: GET %s da família B não traz nada da família A", async (caminho) => {
     await semDadosDaFamiliaA(await pedir(ADMIN_B, "GET", caminho));
   });
@@ -269,6 +280,17 @@ describe("FFN-ADR-007 — isolamento entre famílias", () => {
 
     expect(definir.status).toBe(404);
     expect(await copiar.json()).toEqual({ copiados: 0 });
+    expect(await fotografiaDaFamiliaA()).toEqual(antes);
+  });
+
+  it("FFN-08: adulto B não cria meta ligada à conta da família A", async () => {
+    const resposta = await pedir(ADULTO_B, "POST", "/api/v1/metas", {
+      nome: "Intrusa",
+      contaReservaId: CONTA_A,
+      valorAlvoCentavos: 1,
+    });
+
+    expect(resposta.status).toBe(404);
     expect(await fotografiaDaFamiliaA()).toEqual(antes);
   });
 
