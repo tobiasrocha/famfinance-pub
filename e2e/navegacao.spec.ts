@@ -29,7 +29,7 @@ for (const papel of ["administrador", "adulto"]) {
     await expect(menu(page).getByRole("link")).toHaveText(
       celular
         ? ["Painel", "Lançamentos", "Mais"]
-        : ["Painel", "Lançamentos", "Contas", "Orçamento", "Configurações", "Ajuda"],
+        : ["Painel", "Lançamentos", "Contas", "Orçamento", "Relatórios", "Configurações", "Ajuda"],
     );
 
     await menu(page).getByRole("link", { name: "Lançamentos" }).click();

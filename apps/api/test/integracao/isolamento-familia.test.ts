@@ -35,6 +35,7 @@ const ROTAS_COBERTAS = [
   "POST /api/v1/lancamentos/:id/pagamento",
   "DELETE /api/v1/lancamentos/:id/pagamento",
   "GET /api/v1/painel",
+  "GET /api/v1/relatorios/categoria-orcamento",
   "GET /api/v1/transferencias",
   "POST /api/v1/transferencias",
   "DELETE /api/v1/transferencias/:id",
@@ -391,6 +392,17 @@ describe("FFN-ADR-007 — isolamento entre famílias", () => {
       previsto: { receitasCentavos: 0, despesasCentavos: 0 },
       vencimentos: [],
     });
+  });
+
+  it("FFN-08: o relatório de categorias de B vem vazio, sem os dados da família A", async () => {
+    const resposta = await pedir(
+      ADULTO_B,
+      "GET",
+      "/api/v1/relatorios/categoria-orcamento?mes=2026-12",
+    );
+
+    await semDadosDaFamiliaA(resposta.clone());
+    expect(await resposta.json()).toEqual({ mes: "2026-12", itens: [] });
   });
 
   it("FFN-08: adulto B não lança na conta nem na categoria da família A", async () => {

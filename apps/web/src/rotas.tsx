@@ -7,6 +7,7 @@ import { PaginaContas } from "./rotas/contas/PaginaContas";
 import { PaginaLancamentos } from "./rotas/lancamentos/PaginaLancamentos";
 import { PaginaOrcamento } from "./rotas/orcamento/PaginaOrcamento";
 import { PaginaPainel } from "./rotas/painel/PaginaPainel";
+import { PaginaRelatorios } from "./rotas/relatorios/PaginaRelatorios";
 
 export interface ItemDeMenu {
   para: string;
@@ -37,13 +38,19 @@ export function itensDoMenu(caminho: string, papel: string, comAjuda: boolean): 
     { para: "/lancamentos", titulo: "Lançamentos", atual: em("/lancamentos") },
     { para: "/contas", titulo: "Contas", atual: em("/contas"), onde: "lateral" },
     { para: "/orcamento", titulo: "Orçamento", atual: em("/orcamento"), onde: "lateral" },
+    { para: "/relatorios", titulo: "Relatórios", atual: em("/relatorios"), onde: "lateral" },
     { ...configuracoes, onde: "lateral" as const },
     ...(comAjuda ? [{ ...ajuda, onde: "lateral" as const }] : []),
     {
       para: "/mais",
       titulo: "Mais",
       atual:
-        em("/mais") || em("/contas") || em("/orcamento") || em("/configuracoes") || em("/ajuda"),
+        em("/mais") ||
+        em("/contas") ||
+        em("/orcamento") ||
+        em("/relatorios") ||
+        em("/configuracoes") ||
+        em("/ajuda"),
       onde: "celular",
     },
   ];
@@ -61,6 +68,7 @@ const TITULOS: Record<string, string> = {
   "/lancamentos": "Lançamentos",
   "/contas": "Contas",
   "/orcamento": "Orçamento",
+  "/relatorios": "Relatórios",
   "/mais": "Mais",
 };
 
@@ -86,6 +94,7 @@ export function Tela(props: {
 
   if (caminho === "/contas" && adulto) return <PaginaContas />;
   if (caminho === "/orcamento" && adulto) return <PaginaOrcamento />;
+  if (caminho === "/relatorios" && adulto) return <PaginaRelatorios />;
   if (caminho === "/lancamentos" && adulto) return <PaginaLancamentos />;
   if (caminho === "/configuracoes") {
     if (administrador) return <PaginaConfiguracoes usuarioId={props.usuarioId} />;
@@ -127,6 +136,11 @@ export function Tela(props: {
           <li>
             <Link para="/orcamento" className="botao w-full">
               Orçamento
+            </Link>
+          </li>
+          <li>
+            <Link para="/relatorios" className="botao w-full">
+              Relatórios
             </Link>
           </li>
           <li>

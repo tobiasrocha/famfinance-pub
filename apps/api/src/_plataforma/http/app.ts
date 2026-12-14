@@ -24,6 +24,7 @@ import { registrarRotasRecorrencias } from "../../lancamentos/drivers/recorrenci
 import { registrarRotasMetas } from "../../metas/drivers/metas";
 import { registrarRotasOrcamentos } from "../../orcamento/drivers/orcamentos";
 import { registrarRotaPainel } from "../../relatorios/drivers/painel";
+import { registrarRotasRelatorios } from "../../relatorios/drivers/relatorios";
 import type { Identidade } from "../auth/identidade";
 import { autenticacao } from "../auth/middleware";
 import { criarConsultaMetodoLogin } from "../auth/metodo-login-access";
@@ -98,6 +99,7 @@ export function criarApp(
   registrarRotasRecorrencias(app);
   registrarRotasAnexos(app);
   registrarRotaPainel(app);
+  registrarRotasRelatorios(app);
   registrarRotasOrcamentos(app);
   registrarRotasMetas(app);
 
