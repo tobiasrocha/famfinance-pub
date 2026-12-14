@@ -7,7 +7,7 @@
   "dependencies": {
     "@famfinance/core": "workspace:*",
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.23",
+    "hono": "5.0.1",
     "jose": "6.3.0",
     "zod": "4.6.7"
   },
