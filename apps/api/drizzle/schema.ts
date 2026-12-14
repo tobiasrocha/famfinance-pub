@@ -14,6 +14,7 @@ import {
   primaryKey,
   sqliteTable,
   text,
+  unique,
   uniqueIndex,
   type AnySQLiteColumn,
 } from "drizzle-orm/sqlite-core";
@@ -247,5 +248,23 @@ export const ajustesSaldo = sqliteTable(
   (tabela) => [
     check("ajustes_saldo_novo_saldo_check", sql`${tabela.novoSaldoCentavos} >= 0`),
     index("idx_ajustes_saldo_familia_conta").on(tabela.familiaId, tabela.contaId),
+  ],
+);
+
+/** `migrations/0008_orcamentos.sql` (FFN-RF-015). */
+export const orcamentos = sqliteTable(
+  "orcamentos",
+  {
+    id: text("id").primaryKey(),
+    familiaId: text("familia_id").notNull(),
+    categoriaId: text("categoria_id")
+      .notNull()
+      .references(() => categorias.id),
+    mes: text("mes").notNull(),
+    limiteCentavos: integer("limite_centavos").notNull(),
+  },
+  (tabela) => [
+    check("orcamentos_limite_check", sql`${tabela.limiteCentavos} >= 0`),
+    unique("orcamentos_familia_categoria_mes").on(tabela.familiaId, tabela.categoriaId, tabela.mes),
   ],
 );

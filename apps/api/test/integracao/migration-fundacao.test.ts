@@ -26,6 +26,7 @@ import {
   feedbackAjuda,
   featureFlags,
   logAuditoria,
+  orcamentos,
   usuarios,
 } from "../../drizzle/schema";
 
@@ -68,7 +69,7 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
     rmSync(persistTo, { recursive: true, force: true });
   }, 30_000);
 
-  it("cria exatamente as tabelas das migrations 0001 a 0007 (FFN-04)", () => {
+  it("cria exatamente as tabelas das migrations 0001 a 0008 (FFN-04)", () => {
     const tabelas = executeSql(
       "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != 'd1_migrations'",
     ).map((linha) => linha.name);
@@ -89,6 +90,7 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
         "transferencias",
         "anexos",
         "ajustes_saldo",
+        "orcamentos",
       ]),
     );
   }, 30_000);
@@ -155,5 +157,29 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
     const [linha] = executeSql("SELECT * FROM feedback_ajuda WHERE id='fbk_01'");
     expect(Object.keys(linha as object).sort()).toEqual(colunasEsperadas.sort());
     expect(linha).toMatchObject({ artigo_slug: "primeiros-passos", ajudou: 1 });
+  }, 30_000);
+
+  it("orcamentos: round-trip, limite negativo e mês repetido da categoria são recusados (FFN-T06-CA-07)", () => {
+    const colunasEsperadas = colunasSql(orcamentos);
+    executeSql(
+      "INSERT INTO categorias (id, familia_id, nome, tipo) VALUES ('cat_01','fam_01','Mercado','despesa')",
+    );
+    executeSql(
+      "INSERT INTO orcamentos (id, familia_id, categoria_id, mes, limite_centavos) VALUES ('orc_01','fam_01','cat_01','2026-12',150000)",
+    );
+
+    const [linha] = executeSql("SELECT * FROM orcamentos WHERE id='orc_01'");
+    expect(Object.keys(linha as object).sort()).toEqual(colunasEsperadas.sort());
+    expect(linha).toMatchObject({ categoria_id: "cat_01", mes: "2026-12", limite_centavos: 150000 });
+    expect(() =>
+      executeSql(
+        "INSERT INTO orcamentos VALUES ('orc_02','fam_01','cat_01','2026-12',1)",
+      ),
+    ).toThrow();
+    expect(() =>
+      executeSql(
+        "INSERT INTO orcamentos VALUES ('orc_03','fam_01','cat_01','2027-01',-1)",
+      ),
+    ).toThrow();
   }, 30_000);
 });
