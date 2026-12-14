@@ -207,6 +207,19 @@ describe("FFN-T06-CA-10 — progresso limitado a 100%", () => {
       .run();
     expect(await listar()).toMatchObject([{ progressoPercentual: 66 }]);
   });
+
+  it("FFN-T06-CA-10: 99,9% arredonda para baixo (99%, não atingida) e saldo igual ao alvo dá 100% atingida", async () => {
+    await criar(nova({ valorAlvoCentavos: 300_000 }));
+    await db
+      .prepare("UPDATE contas SET saldo_inicial_centavos = 299999 WHERE id = 'cofrinho'")
+      .run();
+    expect(await listar()).toMatchObject([{ progressoPercentual: 99, atingida: false }]);
+
+    await db
+      .prepare("UPDATE contas SET saldo_inicial_centavos = 300000 WHERE id = 'cofrinho'")
+      .run();
+    expect(await listar()).toMatchObject([{ progressoPercentual: 100, atingida: true }]);
+  });
 });
 
 describe("FFN-T06-CA-11 — a meta só liga a conta de reserva ativa", () => {
