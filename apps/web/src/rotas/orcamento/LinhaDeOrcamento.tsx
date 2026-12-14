@@ -7,6 +7,9 @@ import { CLASSE_CONTROLE } from "../../componentes/Campo";
 import { faixaDoConsumo, type Faixa } from "./faixa";
 
 export const ERRO_LIMITE = "Informe um valor igual ou maior que zero.";
+/** Igual ao teto da API (R$ 100 milhões): a soma do painel não perde precisão. */
+const LIMITE_MAXIMO_CENTAVOS = 10_000_000_000;
+const ERRO_TETO = `O limite máximo é ${formatarReais(LIMITE_MAXIMO_CENTAVOS)}.`;
 
 export type Resultado = "ok" | "invalido" | "falhou";
 
@@ -53,6 +56,10 @@ export function LinhaDeOrcamento(props: {
     const novo = texto.trim() === "" ? null : lerCentavos(texto);
     if (novo === undefined || (novo !== null && novo < 0)) {
       setErro(ERRO_LIMITE);
+      return;
+    }
+    if (novo !== null && novo > LIMITE_MAXIMO_CENTAVOS) {
+      setErro(ERRO_TETO);
       return;
     }
     if (novo === enviado.current) {

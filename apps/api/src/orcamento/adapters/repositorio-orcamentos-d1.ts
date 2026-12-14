@@ -43,6 +43,7 @@ export function criarRepositorioOrcamentos(d1: D1Database): RepositorioOrcamento
     },
 
     async copiar(familiaId, de, para) {
+      // Id opaco de 128 bits: o INSERT ... SELECT é um comando só e não gera ULID.
       const resultado = await db.run(sql`
         INSERT INTO orcamentos (id, familia_id, categoria_id, mes, limite_centavos)
         SELECT lower(hex(randomblob(16))), familia_id, categoria_id, ${para}, limite_centavos

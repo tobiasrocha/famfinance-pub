@@ -3,7 +3,7 @@ titulo: Orçamento e metas
 papeis: [administrador, adulto]
 telas: [FFN-T06]
 processo: FFN-PR-05
-versao: 1.2
+versao: 1.3
 atualizado_em: 2026-12-14
 ---
 
@@ -16,6 +16,7 @@ O orçamento por categoria já está disponível. As metas e os avisos de limite
 2. Digite o limite de cada categoria, ou toque em **Copiar orçamento do mês anterior**.
 3. As barras mostram quanto já foi gasto, com a porcentagem. Perto do limite (a partir de 80%) aparece "perto do limite" e acima de 100% aparece "estourou".
 4. O limite salva ao apertar Enter ou ao sair do campo. Deixe o campo vazio para tirar o limite.
+5. Só contam as despesas **pagas** no mês, pela data do pagamento. Cada categoria tem o seu limite: o de uma categoria principal não soma o das subcategorias.
 
 ## Avisos de limite
 *Ainda não disponível.*

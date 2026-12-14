@@ -278,3 +278,46 @@ test("FFN-T06-CA-01: erro ao carregar permite tentar de novo", async ({ page }) 
   await page.getByRole("button", { name: "Tentar de novo" }).click();
   await expect(page.getByLabel("Limite (R$) de Mercado")).toBeVisible();
 });
+
+test("FFN-T06-CA-07: acima do teto mostra a mensagem do limite máximo, sem enviar", async ({
+  page,
+}) => {
+  const { enviados } = await abrir(page, {}, {});
+  await campo(page, "Lazer").fill("100.000.000,01");
+  await campo(page, "Lazer").press("Enter");
+
+  await expect(page.getByText("O limite máximo é R$ 100.000.000,00.")).toBeVisible();
+  await expect(page.getByText("Informe um valor igual ou maior que zero.")).toHaveCount(0);
+  await expect(campo(page, "Lazer")).toHaveAttribute("aria-invalid", "true");
+  expect(enviados).toEqual([]);
+});
+
+test("FFN-T06-CA-01: cada salvamento é anunciado de novo ao leitor de tela", async ({ page }) => {
+  await abrir(page, {}, {});
+  await page.evaluate(() => {
+    const textos: string[] = [];
+    (window as unknown as { __status: string[] }).__status = textos;
+    new MutationObserver(() => {
+      textos.push(document.querySelector('[role="status"]')?.textContent ?? "");
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
+
+  await campo(page, "Lazer").fill("100");
+  await campo(page, "Lazer").press("Enter");
+  await expect(page.getByText("Orçamento salvo.")).toBeVisible();
+  await campo(page, "Lazer").fill("200");
+  await campo(page, "Lazer").press("Enter");
+  await expect(linha(page, "Lazer")).toContainText("de R$ 200,00");
+
+  // Entre dois "Orçamento salvo." o texto tem de ter passado por vazio, ou o leitor fica mudo.
+  await expect
+    .poll(async () => {
+      const textos = await page.evaluate(
+        () => (window as unknown as { __status: string[] }).__status,
+      );
+      const primeiro = textos.indexOf("Orçamento salvo.");
+      const ultimo = textos.lastIndexOf("Orçamento salvo.");
+      return primeiro >= 0 && ultimo > primeiro && textos.slice(primeiro, ultimo).includes("");
+    })
+    .toBe(true);
+});

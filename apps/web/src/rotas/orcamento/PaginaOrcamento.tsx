@@ -33,6 +33,12 @@ export function PaginaOrcamento() {
   );
   const categorias = useConsulta<OpcaoCategoria[]>("/api/v1/categorias", revisao);
 
+  /** Esvazia antes: o mesmo texto de novo não seria anunciado pelo leitor de tela. */
+  const anunciar = (texto: string) => {
+    setMensagem("");
+    setTimeout(() => setMensagem(texto), 50);
+  };
+
   const recarregar = (texto: string) => {
     setMensagem(texto);
     setFalhou(false);
@@ -50,9 +56,10 @@ export function PaginaOrcamento() {
     if (resposta?.ok) {
       setSalvos((antes) => ({ ...antes, [mes]: { ...antes[mes], [categoriaId]: limiteCentavos } }));
       setFalhou(false);
-      setMensagem("Orçamento salvo.");
+      anunciar("Orçamento salvo.");
       return "ok";
     }
+    setMensagem("");
     return resposta?.status === 422 ? "invalido" : "falhou";
   }
 
