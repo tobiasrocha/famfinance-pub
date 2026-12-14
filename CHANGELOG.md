@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.27.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.26.0...v0.27.0) (2026-12-14)
+
+
+### Features
+
+* **contas:** atualizar o saldo das reservas com o rendimento (FFN-B-029) ([9f5af06](https://github.com/tobiasrocha/famfinance-pub/commit/9f5af06849e5963d6d79a4a7df4d6fca65746407))
+* **contas:** caso de uso ajustarSaldo com trava por contagem (FFN-B-029) ([e2a4c6c](https://github.com/tobiasrocha/famfinance-pub/commit/e2a4c6c57fa54e7ad2c3e95ea5c1f16cb9050c16))
+* **contas:** o saldo soma o rendimento dos ajustes (FFN-B-029) ([ec3110b](https://github.com/tobiasrocha/famfinance-pub/commit/ec3110bac9102b14761ae0bbf7c2366c18a16f9d))
+* **contas:** POST /api/v1/contas/:id/ajustes (FFN-B-029) ([80dd733](https://github.com/tobiasrocha/famfinance-pub/commit/80dd733641032c642823de54282a56fd9a9bcf49))
+* **contas:** tabela ajustes_saldo (FFN-B-029) ([95de549](https://github.com/tobiasrocha/famfinance-pub/commit/95de54975d03efd6480e3327d8fc27f0e72f4e5f))
+* **web:** diálogo Atualizar saldo das reservas (FFN-B-029) ([4bc1002](https://github.com/tobiasrocha/famfinance-pub/commit/4bc1002ca2d748a5baaef6fc9328103794d96dc6))
+
+
+### Bug Fixes
+
+* **ci:** testes sem versao fixa do release e sem corrida nos pedidos do E2E ([31939f6](https://github.com/tobiasrocha/famfinance-pub/commit/31939f646302b03485c9c66a30ed601720bf8b5e))
+* **ci:** testes sem versao fixa do release e sem corrida nos pedidos do E2E ([d88473b](https://github.com/tobiasrocha/famfinance-pub/commit/d88473b93a36620c55d525a99a97b0079ecefa69))
+* **contas:** reenvio da mesma chave para outra conta responde 409 (FFN-B-029) ([7603b7a](https://github.com/tobiasrocha/famfinance-pub/commit/7603b7a224013bfd60eacf0044942833f8a8c52e))
+* **contas:** remover variáveis não usadas no repositório de ajustes (FFN-B-029) ([fedeade](https://github.com/tobiasrocha/famfinance-pub/commit/fedeade21febc07b004c62d47ac5a9c649970a83))
+
+## Changelog
+
 Este arquivo é mantido pelo release-please a partir dos Conventional Commits.
 
 Este repositório começa na versão 0.26.0; o histórico anterior não foi publicado.
