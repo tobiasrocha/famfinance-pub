@@ -201,8 +201,9 @@ test("FFN-T06-CA-03: o seletor só lista reservas ativas e a tecla M abre o form
   await page.getByRole("heading", { level: 1 }).click();
   await page.keyboard.press("m");
   await expect(page.getByRole("dialog", { name: "Nova meta" })).toBeVisible();
-  const opcoes = await page.getByLabel("Conta de reserva").locator("option").allTextContents();
-  expect(opcoes).toEqual(["Cofrinho Viagem"]);
+  await expect
+    .poll(() => page.getByLabel("Conta de reserva").locator("option").allTextContents())
+    .toEqual(["Cofrinho Viagem"]);
   // Dentro de um campo de texto a tecla não abre nada de novo.
   await page.getByLabel("Nome").fill("mm");
   await expect(page.getByLabel("Nome")).toHaveValue("mm");
