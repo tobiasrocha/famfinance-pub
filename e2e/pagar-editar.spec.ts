@@ -105,7 +105,7 @@ test("FFN-T03-CA-01: do previsto ao pago, e desfazer", async ({ page }) => {
 
   await botao(page, "Desfazer").click();
   await expect(linha(page)).toContainText("previsto");
-  expect(pedidos).toEqual([
+  await expect.poll(() => pedidos).toEqual([
     'POST a/pagamento {"pagoEm":"2026-12-08","valorPagoCentavos":120000,"contaId":"c1"}',
     "DELETE a/pagamento {}",
   ]);
@@ -122,7 +122,7 @@ test("FFN-RF-004: juros e outra conta; desfazer devolve a conta", async ({ page 
 
   await botao(page, "Desfazer").click();
   await expect(linha(page)).toContainText("-R$ 1.200,00");
-  expect(pedidos.slice(1)).toEqual(["DELETE a/pagamento {}", 'PATCH a {"contaId":"c1"}']);
+  await expect.poll(() => pedidos.slice(1)).toEqual(["DELETE a/pagamento {}", 'PATCH a {"contaId":"c1"}']);
 });
 
 test("FFN-T03: tecla P paga o item focado", async ({ page }) => {
@@ -144,7 +144,9 @@ test("FFN-RF-004: corrigir envia só o que mudou", async ({ page }) => {
 
   await expect(page.getByText("Lançamento salvo.")).toBeVisible();
   await expect(linha(page)).toContainText("-R$ 1.250,00");
-  expect(pedidos).toEqual(['PATCH a {"categoriaId":"k2","valorCentavos":125000}']);
+  await expect
+    .poll(() => pedidos)
+    .toEqual(['PATCH a {"categoriaId":"k2","valorCentavos":125000}']);
 });
 
 test("FFN-RF-004: cancelar, desfazer e reativar", async ({ page }) => {
@@ -163,7 +165,7 @@ test("FFN-RF-004: cancelar, desfazer e reativar", async ({ page }) => {
   await semViolacoesSerias(page);
   await dialogo(page).getByRole("button", { name: "Reativar" }).click();
   await expect(linha(page)).toContainText("previsto");
-  expect(pedidos.at(-1)).toBe('PATCH a {"estado":"previsto"}');
+  await expect.poll(() => pedidos.at(-1)).toBe('PATCH a {"estado":"previsto"}');
 });
 
 test("FFN-RF-004: pago pode ter o pagamento desfeito pelo detalhe", async ({ page }) => {
@@ -171,7 +173,7 @@ test("FFN-RF-004: pago pode ter o pagamento desfeito pelo detalhe", async ({ pag
   await abrirItem(page);
   await dialogo(page).getByRole("button", { name: "Desfazer pagamento" }).click();
   await expect(linha(page)).toContainText("previsto");
-  expect(pedidos).toEqual(["DELETE a/pagamento {}"]);
+  await expect.poll(() => pedidos).toEqual(["DELETE a/pagamento {}"]);
 });
 
 test("FFN-T03: conciliado só pode ser consultado", async ({ page }) => {
