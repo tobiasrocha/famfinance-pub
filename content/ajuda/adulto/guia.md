@@ -3,7 +3,7 @@ titulo: Guia do adulto
 papeis: [administrador, adulto]
 telas: [FFN-T01, FFN-T07, FFN-T08]
 processo: FFN-PR-07
-versao: 1.7
+versao: 1.8
 atualizado_em: 2026-12-14
 ---
 
@@ -15,7 +15,7 @@ atualizado_em: 2026-12-14
 - Buscar lançamentos e anexar comprovantes.
 - Cuidar das contas, reservas e transferências.
 
-Envio de PDF de contas, importação de extratos, orçamento, metas e relatórios ainda não estão no app.
+Envio de PDF de contas, importação de extratos, orçamento, metas e a maior parte dos relatórios ainda não estão no app. Por enquanto, em **Relatórios**, você vê as despesas por categoria contra o orçamento.
 
 ## Antes de começar
 Entre com a sua conta Google (veja [Primeiros passos](../comum/primeiros-passos.md)). No celular, use a barra de baixo; no computador, o menu lateral.
@@ -63,13 +63,17 @@ O rendimento não é receita e não entra no **valor poupado no mês**: só o sa
 
 
 ### Como ver os relatórios
-*Ainda não disponível.*
+1. Abra **Relatórios** (no celular, em **Mais**). Só adultos veem esta tela.
+2. Use as setas ao lado do nome do mês para trocar o mês.
+3. Cada categoria tem uma barra: o **preenchimento** é o quanto você gastou e a **marca vertical** é o limite do orçamento. Todas as barras usam a mesma escala, então dá para comparar uma com a outra.
+4. **Perto do limite** aparece a partir de 80% do limite e **estourou**, quando o gasto passa de 100%. O aviso vem sempre com ícone e texto.
+5. Logo abaixo, a tabela traz os mesmos números: gasto, limite, porcentagem e situação. No celular, a barra mostra só as 5 categorias com mais gasto, e a tabela mostra todas.
 
-1. Abra **Relatórios** e escolha: despesas por categoria, evolução de 12 meses, fluxo de caixa projetado ou saldos por conta.
-2. Para guardar, toque em **Exportar** (CSV ou PDF).
-[CAPTURA: tela de relatórios no celular e no computador]
+Só entram as despesas **já pagas** no mês. Categoria sem limite aparece só com o gasto ("sem limite"). Categoria arquivada só aparece se teve gasto no mês.
 
-**Se algo der errado:** se aparecer "Sem internet", o app mostra o último dado salvo. Tente de novo quando a conexão voltar.
+Evolução de 12 meses, fluxo de caixa projetado, saldos por conta e **Exportar** ainda não estão disponíveis.
+
+**Se algo der errado:** se aparecer "Sem internet. Este relatório pode estar desatualizado.", o que você vê é o último relatório aberto nesta visita. Se aparecer "Não conseguimos gerar o relatório.", toque em **Tentar de novo**.
 
 ## Limites e regras importantes
 - Anexos: foto ou PDF de até 10 MB.
