@@ -234,3 +234,47 @@ test("FFN-12: o orçamento cabe em 320 px", async ({ page }) => {
     .evaluateAll((campos) => campos.map((c) => c.getBoundingClientRect().height));
   expect(Math.min(...alturas)).toBeGreaterThanOrEqual(44);
 });
+
+test("FFN-T06-CA-01: sem internet, o orçamento fica só para leitura", async ({ page, context }) => {
+  await abrir(page, { "2026-12": { mercado: 100_000 } }, {});
+  await context.setOffline(true);
+
+  await expect(page.getByText("Sem internet. Mostrando os dados salvos.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Copiar orçamento do mês anterior" }),
+  ).toBeDisabled();
+});
+
+test("FFN-T06-CA-08: o filho vê que a área é só para adultos", async ({ page }) => {
+  await page.route("**/api/v1/**", (rota) =>
+    new URL(rota.request().url()).pathname === "/api/v1/eu"
+      ? rota.fulfill({ json: { usuarioId: "u2", papel: "filho", flags: [] } })
+      : rota.fulfill({ status: 403 }),
+  );
+  await page.goto("/orcamento");
+
+  await expect(page.getByText("Esta área é só para adultos.")).toBeVisible();
+  await expect(page.getByLabel("Limite (R$) de Mercado")).toHaveCount(0);
+  await semViolacoesSerias(page);
+});
+
+test("FFN-T06-CA-01: erro ao carregar permite tentar de novo", async ({ page }) => {
+  let falhou = true;
+  await page.route("**/api/v1/**", (rota) => {
+    const caminho = new URL(rota.request().url()).pathname;
+    if (caminho === "/api/v1/eu") {
+      return rota.fulfill({ json: { usuarioId: "u1", papel: "adulto", flags: [] } });
+    }
+    if (caminho === "/api/v1/categorias") return rota.fulfill({ json: CATEGORIAS });
+    return falhou
+      ? rota.fulfill({ status: 500 })
+      : rota.fulfill({ json: { mes: "2026-12", itens: [] } });
+  });
+  await page.goto("/orcamento");
+
+  await expect(page.getByText("Não conseguimos carregar o orçamento.")).toBeVisible();
+  await semViolacoesSerias(page);
+  falhou = false;
+  await page.getByRole("button", { name: "Tentar de novo" }).click();
+  await expect(page.getByLabel("Limite (R$) de Mercado")).toBeVisible();
+});
