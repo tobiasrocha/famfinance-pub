@@ -58,11 +58,10 @@ export async function criarMeta(
     prazo: entrada.prazo ?? null,
     criadaEm: new Date().toISOString(),
   };
-  await repositorio.criar(familiaId, meta);
+  const inserida = await repositorio.criar(familiaId, meta);
   // Id que outro envio gravou no meio, ou que é de outra família: o cliente confere e tenta de novo.
   const gravada = await repositorio.buscar(familiaId, id);
   if (!gravada || !igual(gravada, entrada)) throw new FalhaDeRegra("estado");
-  return gravada.criadaEm === meta.criadaEm
-    ? { entidadeId: id, antes: null, depois: gravada }
-    : repetida(gravada);
+  // Só quem inseriu audita: comparar `criadaEm` não separa dois envios no mesmo milissegundo.
+  return inserida ? { entidadeId: id, antes: null, depois: gravada } : repetida(gravada);
 }

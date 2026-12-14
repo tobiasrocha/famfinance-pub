@@ -5,8 +5,8 @@ export interface RepositorioMetas {
   /** Com prazo primeiro (o mais próximo antes), sem prazo depois; empate pela criação. */
   listar(familiaId: string): Promise<Meta[]>;
   buscar(familiaId: string, id: string): Promise<Meta | undefined>;
-  /** `ON CONFLICT(id) DO NOTHING`: nada é sobrescrito. */
-  criar(familiaId: string, meta: Meta): Promise<void>;
+  /** `ON CONFLICT(id) DO NOTHING`: nada é sobrescrito. `false` = o id já existia (nada inserido). */
+  criar(familiaId: string, meta: Meta): Promise<boolean>;
 }
 
 /** Contas da família com o saldo (`criarConsultaReservas(d1).daFamilia`). */

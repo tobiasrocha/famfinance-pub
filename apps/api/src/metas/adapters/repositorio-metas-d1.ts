@@ -40,10 +40,12 @@ export function criarRepositorioMetas(d1: D1Database): RepositorioMetas {
     },
 
     async criar(familiaId, meta) {
-      await db
+      const resultado = await db
         .insert(metas)
         .values({ ...meta, familiaId })
-        .onConflictDoNothing({ target: metas.id });
+        .onConflictDoNothing({ target: metas.id })
+        .run();
+      return resultado.meta.changes === 1;
     },
   };
 }
