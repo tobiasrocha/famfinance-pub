@@ -1,0 +1,236 @@
+/** FFN-T06-CA-01 / CA-05 / CA-06 / CA-07 — orçamento por categoria e mês (FFN-B-026). */
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const categoria = (id: string, nome: string, extra: object = {}) => ({
+  id,
+  nome,
+  tipo: "despesa",
+  paiId: null,
+  arquivadaEm: null,
+  ...extra,
+});
+
+const CATEGORIAS = [
+  categoria("mercado", "Mercado"),
+  categoria("feira", "Feira", { paiId: "mercado" }),
+  categoria("lazer", "Lazer"),
+  categoria("transporte", "Transporte"),
+  categoria("saude", "Saúde"),
+  categoria("antiga", "Antiga", { arquivadaEm: "2026-01-01T00:00:00Z" }),
+  categoria("salario", "Salário", { tipo: "receita" }),
+];
+
+type Limites = Record<string, number>;
+type Pedido = { metodo: string; caminho: string; corpo: unknown };
+
+/** API simulada com memória; as regras são testadas em apps/api/test. */
+async function abrir(
+  page: Page,
+  limites: Record<string, Limites>,
+  consumos: Record<string, number>,
+) {
+  const enviados: Pedido[] = [];
+  await page.clock.setFixedTime(new Date("2026-12-08T15:00:00Z"));
+
+  await page.route("**/api/v1/**", async (rota) => {
+    const pedido = rota.request();
+    const url = new URL(pedido.url());
+    if (url.pathname === "/api/v1/eu") {
+      return rota.fulfill({ json: { usuarioId: "u1", papel: "adulto", flags: [] } });
+    }
+    if (url.pathname === "/api/v1/categorias") return rota.fulfill({ json: CATEGORIAS });
+    if (url.pathname === "/api/v1/orcamentos" && pedido.method() === "GET") {
+      const mes = url.searchParams.get("mes") ?? "";
+      const doMes = limites[mes] ?? {};
+      const ids = new Set([
+        ...Object.keys(doMes),
+        ...(mes === "2026-12" ? Object.keys(consumos) : []),
+      ]);
+      const itens = [...ids].map((categoriaId) => ({
+        categoriaId,
+        limiteCentavos: doMes[categoriaId] ?? null,
+        consumoCentavos: mes === "2026-12" ? (consumos[categoriaId] ?? 0) : 0,
+      }));
+      return rota.fulfill({ json: { mes, itens } });
+    }
+    const corpo = pedido.postDataJSON() as {
+      mes?: string;
+      de?: string;
+      para?: string;
+      limites?: { categoriaId: string; limiteCentavos: number | null }[];
+    };
+    enviados.push({ metodo: pedido.method(), caminho: url.pathname, corpo });
+    if (url.pathname === "/api/v1/orcamentos/copia") {
+      const origem = limites[corpo.de ?? ""] ?? {};
+      const destino = (limites[corpo.para ?? ""] ??= {});
+      let copiados = 0;
+      for (const [id, valor] of Object.entries(origem)) {
+        if (!(id in destino)) {
+          destino[id] = valor;
+          copiados += 1;
+        }
+      }
+      return rota.fulfill({ json: { copiados } });
+    }
+    const destino = (limites[corpo.mes ?? ""] ??= {});
+    for (const { categoriaId, limiteCentavos } of corpo.limites ?? []) {
+      if (limiteCentavos !== null && limiteCentavos < 0) return rota.fulfill({ status: 422 });
+      if (limiteCentavos === null) delete destino[categoriaId];
+      else destino[categoriaId] = limiteCentavos;
+    }
+    return rota.fulfill({ json: { mes: corpo.mes } });
+  });
+
+  await page.goto("/orcamento");
+  await expect(page.getByRole("heading", { level: 1, name: "Orçamento" })).toBeVisible();
+  await expect(page.getByLabel("Limite (R$) de Mercado")).toBeVisible();
+  return { enviados };
+}
+
+async function semViolacoesSerias(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const serias = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  expect(serias.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+}
+
+const campo = (page: Page, nome: string) => page.getByLabel(`Limite (R$) de ${nome}`);
+const linha = (page: Page, nome: string) =>
+  page.getByRole("listitem").filter({ has: page.getByText(nome, { exact: true }) });
+
+test("FFN-T06-CA-01: definir o limite mostra o consumo contra o limite", async ({ page }) => {
+  const { enviados } = await abrir(page, {}, { mercado: 120_000 });
+
+  await expect(page.getByText("Defina quanto quer gastar em cada categoria.")).toBeVisible();
+  await expect(page.getByLabel(/Limite \(R\$\) de (Antiga|Salário)/)).toHaveCount(0);
+  await campo(page, "Mercado").fill("1.500");
+  await campo(page, "Mercado").press("Enter");
+
+  await expect(page.getByText("Orçamento salvo.")).toBeVisible();
+  await expect(linha(page, "Mercado")).toContainText("R$ 1.200,00 de R$ 1.500,00 (80%)");
+  await expect(linha(page, "Mercado").getByRole("progressbar")).toHaveAttribute(
+    "aria-valuenow",
+    "80",
+  );
+  await expect
+    .poll(() => enviados)
+    .toEqual([
+      {
+        metodo: "PUT",
+        caminho: "/api/v1/orcamentos",
+        corpo: { mes: "2026-12", limites: [{ categoriaId: "mercado", limiteCentavos: 150_000 }] },
+      },
+    ]);
+  await semViolacoesSerias(page);
+});
+
+test("FFN-T06-CA-01: sair do campo salva e vazio remove o limite", async ({ page }) => {
+  const { enviados } = await abrir(page, { "2026-12": { lazer: 40_000 } }, {});
+  await campo(page, "Lazer").fill("");
+  await campo(page, "Transporte").focus();
+
+  await expect.poll(() => enviados.length).toBe(1);
+  expect(enviados[0]?.corpo).toEqual({
+    mes: "2026-12",
+    limites: [{ categoriaId: "lazer", limiteCentavos: null }],
+  });
+  await expect(linha(page, "Lazer")).toContainText("sem limite");
+});
+
+test("FFN-T06-CA-05: 79% sem aviso; 80% e 100% perto do limite; 101% estourou", async ({
+  page,
+}) => {
+  await abrir(
+    page,
+    { "2026-12": { mercado: 100_000, lazer: 100_000, transporte: 100_000, saude: 100_000 } },
+    { mercado: 79_000, lazer: 80_000, transporte: 100_000, saude: 100_100 },
+  );
+
+  await expect(linha(page, "Mercado")).toContainText("(79%)");
+  await expect(linha(page, "Mercado")).not.toContainText(/perto do limite|estourou/);
+  await expect(linha(page, "Lazer")).toContainText("perto do limite");
+  await expect(linha(page, "Lazer")).toContainText("(80%)");
+  await expect(linha(page, "Transporte")).toContainText("perto do limite");
+  await expect(linha(page, "Transporte")).toContainText("(100%)");
+  await expect(linha(page, "Saúde")).toContainText("estourou");
+  await expect(linha(page, "Saúde")).toContainText("(100%)");
+  // O ícone acompanha o texto, nunca só a cor.
+  await expect(linha(page, "Lazer").locator('[aria-hidden="true"]', { hasText: "⚠" })).toHaveCount(
+    1,
+  );
+  await expect(linha(page, "Saúde").locator('[aria-hidden="true"]', { hasText: "✕" })).toHaveCount(
+    1,
+  );
+  await expect(linha(page, "Saúde").getByRole("progressbar")).toHaveAttribute(
+    "aria-valuenow",
+    "100",
+  );
+  await semViolacoesSerias(page);
+});
+
+test("FFN-T06-CA-06: copiar o orçamento do mês anterior", async ({ page }) => {
+  const { enviados } = await abrir(
+    page,
+    { "2026-11": { mercado: 150_000, lazer: 40_000 }, "2026-12": { mercado: 90_000 } },
+    {},
+  );
+  await expect(page.getByText("Defina quanto quer gastar")).toHaveCount(0);
+  await page.getByRole("button", { name: "Copiar orçamento do mês anterior" }).click();
+
+  await expect(page.getByText("Orçamento copiado do mês anterior.")).toBeVisible();
+  await expect(campo(page, "Lazer")).toHaveValue("400,00");
+  await expect(campo(page, "Mercado")).toHaveValue("900,00");
+  await expect
+    .poll(() => enviados)
+    .toEqual([
+      {
+        metodo: "POST",
+        caminho: "/api/v1/orcamentos/copia",
+        corpo: { de: "2026-11", para: "2026-12" },
+      },
+    ]);
+  await semViolacoesSerias(page);
+});
+
+test("FFN-T06-CA-06: o estado vazio também oferece copiar", async ({ page }) => {
+  const { enviados } = await abrir(page, { "2026-11": { lazer: 40_000 } }, {});
+  await page.getByRole("button", { name: "Copiar orçamento do mês anterior" }).click();
+  await expect(campo(page, "Lazer")).toHaveValue("400,00");
+  await expect.poll(() => enviados.length).toBe(1);
+});
+
+test("FFN-T06-CA-07: negativo mostra o erro e zero é aceito", async ({ page }) => {
+  const { enviados } = await abrir(page, {}, {});
+  await campo(page, "Lazer").fill("-10");
+  await campo(page, "Lazer").press("Enter");
+
+  await expect(page.getByText("Informe um valor igual ou maior que zero.")).toBeVisible();
+  await expect(campo(page, "Lazer")).toHaveAttribute("aria-invalid", "true");
+  await semViolacoesSerias(page);
+
+  await campo(page, "Lazer").fill("0");
+  await campo(page, "Lazer").press("Enter");
+  await expect(page.getByText("Orçamento salvo.")).toBeVisible();
+  await expect(page.getByText("Informe um valor igual ou maior que zero.")).toHaveCount(0);
+  await expect
+    .poll(() => enviados)
+    .toEqual([
+      {
+        metodo: "PUT",
+        caminho: "/api/v1/orcamentos",
+        corpo: { mes: "2026-12", limites: [{ categoriaId: "lazer", limiteCentavos: 0 }] },
+      },
+    ]);
+});
+
+test("FFN-12: o orçamento cabe em 320 px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await abrir(page, { "2026-12": { mercado: 100_000 } }, { mercado: 100_100 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  const alturas = await page
+    .getByRole("textbox")
+    .evaluateAll((campos) => campos.map((c) => c.getBoundingClientRect().height));
+  expect(Math.min(...alturas)).toBeGreaterThanOrEqual(44);
+});
