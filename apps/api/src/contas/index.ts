@@ -35,3 +35,28 @@ export function criarConsultaContas(d1: D1Database) {
     },
   };
 }
+
+/** Contas da família com o saldo já ajustado; quem consulta decide o que é reserva (FFN-RF-017). */
+export function criarConsultaReservas(d1: D1Database) {
+  const contas = criarRepositorioContas(d1);
+  const movimentos = criarMovimentos(d1);
+  return {
+    async daFamilia(familiaId: string) {
+      const [lista, soma] = await Promise.all([
+        contas.listar(familiaId, true),
+        movimentos.somar(familiaId),
+      ]);
+      return new Map(
+        lista.map((c) => [
+          c.id,
+          {
+            nome: c.nome,
+            tipo: c.tipo,
+            arquivada: c.arquivadaEm !== null,
+            saldoCentavos: comSaldo(c, soma.get(c.id)).saldoCentavos,
+          },
+        ]),
+      );
+    },
+  };
+}

@@ -1,0 +1,70 @@
+/** GET/POST /api/v1/metas (FFN-RF-017). */
+import { hojeEmSaoPaulo } from "@famfinance/core";
+import type { Context, Hono } from "hono";
+import { z } from "zod";
+
+import { comAuditoria } from "../../_plataforma/auditoria/decorator";
+import { criarRepositorioAuditoria } from "../../_plataforma/auditoria/repositorio-auditoria-d1";
+import { exigirAdulto } from "../../_plataforma/auth/identidade";
+import { problema } from "../../_plataforma/erros/problema";
+import type { AmbienteApp } from "../../_plataforma/http/app";
+import { lerChaveDeCriacao } from "../../_plataforma/http/idempotencia";
+import { lerCorpo } from "../../_plataforma/http/ler-corpo";
+import { criarConsultaReservas } from "../../contas/index";
+import { criarRepositorioMetas } from "../adapters/repositorio-metas-d1";
+import { criarMeta } from "../application/criar-meta";
+import { listarMetas } from "../application/listar-metas";
+import { VALOR_ALVO_MAXIMO_CENTAVOS } from "../domain/meta";
+
+// Prazo vencido e tipo da conta são regra (422), não forma: ficam no caso de uso.
+const nova = z.strictObject({
+  nome: z.string().trim().min(1).max(60),
+  contaReservaId: z.string().min(1),
+  valorAlvoCentavos: z.int().min(1).max(VALOR_ALVO_MAXIMO_CENTAVOS),
+  prazo: z
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+    .optional(),
+});
+
+// O middleware de autenticação já exigiu o binding para resolver a identidade.
+const banco = (c: Context<AmbienteApp>) => c.env.DB as D1Database;
+
+export function registrarRotasMetas(app: Hono<AmbienteApp>): void {
+  app.get("/api/v1/metas", async (c) => {
+    exigirAdulto(c.get("identidade"));
+    return c.json({
+      metas: await listarMetas(c.get("identidade"), criarRepositorioMetas(banco(c)), (familiaId) =>
+        criarConsultaReservas(banco(c)).daFamilia(familiaId),
+      ),
+    });
+  });
+
+  app.post("/api/v1/metas", async (c) => {
+    exigirAdulto(c.get("identidade")); // 403 antes de ler o corpo
+    const id = lerChaveDeCriacao(c);
+    const corpo = await lerCorpo(c, nova);
+    if (id === undefined || corpo === undefined) return problema(400);
+    let status: 200 | 201 = 201;
+    const criar = comAuditoria(
+      { entidade: "meta", acao: "criar" },
+      criarRepositorioAuditoria(banco(c)),
+      async (...args: Parameters<typeof criarMeta>) => {
+        const mudanca = await criarMeta(...args);
+        if (mudanca.repetida) status = 200;
+        return mudanca;
+      },
+    );
+    return c.json(
+      await criar(
+        c.get("identidade"),
+        id,
+        corpo,
+        criarRepositorioMetas(banco(c)),
+        (familiaId) => criarConsultaReservas(banco(c)).daFamilia(familiaId),
+        hojeEmSaoPaulo(),
+      ),
+      status,
+    );
+  });
+}

@@ -26,6 +26,7 @@ import {
   feedbackAjuda,
   featureFlags,
   logAuditoria,
+  metas,
   orcamentos,
   usuarios,
 } from "../../drizzle/schema";
@@ -69,7 +70,7 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
     rmSync(persistTo, { recursive: true, force: true });
   }, 30_000);
 
-  it("cria exatamente as tabelas das migrations 0001 a 0008 (FFN-04)", () => {
+  it("cria exatamente as tabelas das migrations 0001 a 0009 (FFN-04)", () => {
     const tabelas = executeSql(
       "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != 'd1_migrations'",
     ).map((linha) => linha.name);
@@ -91,6 +92,7 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
         "anexos",
         "ajustes_saldo",
         "orcamentos",
+        "metas",
       ]),
     );
   }, 30_000);
@@ -180,6 +182,23 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
     ).toThrow();
     expect(() =>
       executeSql("INSERT INTO orcamentos VALUES ('orc_03','fam_01','cat_01','2027-01',-1)"),
+    ).toThrow();
+  }, 30_000);
+
+  it("metas: round-trip e valor alvo não positivo recusado (FFN-T06-CA-03)", () => {
+    const colunasEsperadas = colunasSql(metas);
+    executeSql(
+      "INSERT INTO contas (id, familia_id, nome, tipo, saldo_inicial_centavos, criado_em) VALUES ('cof_01','fam_01','Cofrinho','cofrinho',0,'2026-12-07')",
+    );
+    executeSql(
+      "INSERT INTO metas (id, familia_id, nome, conta_reserva_id, valor_alvo_centavos, prazo, criada_em) VALUES ('met_01','fam_01','Viagem','cof_01',800000,'2027-12','2026-12-07')",
+    );
+
+    const [linha] = executeSql("SELECT * FROM metas WHERE id='met_01'");
+    expect(Object.keys(linha as object).sort()).toEqual(colunasEsperadas.sort());
+    expect(linha).toMatchObject({ conta_reserva_id: "cof_01", valor_alvo_centavos: 800000 });
+    expect(() =>
+      executeSql("INSERT INTO metas VALUES ('met_02','fam_01','X','cof_01',0,NULL,'2026-12-07')"),
     ).toThrow();
   }, 30_000);
 });
