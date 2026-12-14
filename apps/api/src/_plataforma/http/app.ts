@@ -15,6 +15,7 @@ import { registrarRotaEu } from "../../administracao/drivers/eu";
 import { registrarRotasFlags } from "../../administracao/drivers/flags";
 import { registrarRotasMembros } from "../../administracao/drivers/membros";
 import { registrarRotasAjuda } from "../../ajuda/drivers/ajuda";
+import { registrarRotasAjustes } from "../../contas/drivers/ajustes";
 import { registrarRotasContas } from "../../contas/drivers/contas";
 import { registrarRotasTransferencias } from "../../contas/drivers/transferencias";
 import { registrarRotasAnexos } from "../../lancamentos/drivers/anexos";
@@ -88,6 +89,7 @@ export function criarApp(
   registrarRotasFlags(app);
   registrarRotasAjuda(app);
   registrarRotasContas(app);
+  registrarRotasAjustes(app);
   registrarRotasTransferencias(app);
   registrarRotasCategorias(app);
   registrarRotasLancamentos(app);

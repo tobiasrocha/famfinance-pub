@@ -3,8 +3,8 @@ titulo: Guia do adulto
 papeis: [administrador, adulto]
 telas: [FFN-T01, FFN-T07, FFN-T08]
 processo: FFN-PR-07
-versao: 1.6
-atualizado_em: 2026-12-10
+versao: 1.7
+atualizado_em: 2026-12-14
 ---
 
 # Guia do adulto
@@ -54,11 +54,13 @@ Veja o passo a passo em [enviar o PDF de uma conta a pagar](enviar-pdf-conta.md)
 
 Uma transferência entre as suas contas não é despesa nem receita. O **valor poupado no mês** é o que foi para as reservas (investimento, cofrinho e cofre) menos o que saiu delas. Para pagar a fatura, transfira para a conta do cartão.
 
-### Como atualizar um investimento
-*Ainda não disponível.*
+### Como atualizar o saldo de uma reserva
+1. Em **Contas**, toque em **Atualizar saldo** (no computador, a tecla **A** também abre).
+2. Escolha a reserva (investimento, cofrinho ou cofre em casa) e informe o saldo de hoje. A data é hoje, e não pode ser futura.
+3. O FamFinance mostra o saldo atual e o **rendimento** (o novo saldo menos o atual, com + ou -). Confira e toque em **Salvar**.
 
-1. Em **Contas**, abra o investimento e toque em **Atualizar saldo**.
-2. Informe o saldo de hoje. O FamFinance calcula o rendimento e registra como ajuste.
+O rendimento não é receita e não entra no **valor poupado no mês**: só o saldo da conta e o total das contas mudam. Se o valor caiu, o rendimento aparece como queda. Se o saldo informado for igual ao atual, nada é registrado.
+
 
 ### Como ver os relatórios
 *Ainda não disponível.*

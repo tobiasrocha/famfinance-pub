@@ -227,3 +227,25 @@ export const anexos = sqliteTable("anexos", {
   criadoEm: text("criado_em").notNull(),
   expiraEm: text("expira_em"),
 });
+
+/** `migrations/0007_ajustes_saldo.sql` (FFN-RF-018). */
+export const ajustesSaldo = sqliteTable(
+  "ajustes_saldo",
+  {
+    id: text("id").primaryKey(),
+    familiaId: text("familia_id").notNull(),
+    contaId: text("conta_id")
+      .notNull()
+      .references(() => contas.id),
+    data: text("data").notNull(),
+    novoSaldoCentavos: integer("novo_saldo_centavos").notNull(),
+    rendimentoCentavos: integer("rendimento_centavos").notNull(),
+    criadoPor: text("criado_por")
+      .notNull()
+      .references(() => usuarios.id),
+  },
+  (tabela) => [
+    check("ajustes_saldo_novo_saldo_check", sql`${tabela.novoSaldoCentavos} >= 0`),
+    index("idx_ajustes_saldo_familia_conta").on(tabela.familiaId, tabela.contaId),
+  ],
+);

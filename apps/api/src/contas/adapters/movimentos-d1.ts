@@ -1,4 +1,4 @@
-/** Saldo calculado: lançamentos pagos mais as transferências não canceladas (FFN-04). */
+/** Saldo calculado: lançamentos pagos, transferências e rendimentos dos ajustes (FFN-04). */
 import { criarMovimentoPorConta } from "../../lancamentos/index";
 import type { MovimentoPorConta } from "../application/repositorio-contas";
 
@@ -16,6 +16,9 @@ export function criarMovimentos(d1: D1Database): MovimentoPorConta {
                UNION ALL
                SELECT conta_origem_id, -valor_centavos FROM transferencias
                WHERE familia_id = ?1 AND cancelada_em IS NULL
+               UNION ALL
+               SELECT conta_id, rendimento_centavos FROM ajustes_saldo
+               WHERE familia_id = ?1
              ) GROUP BY conta_id`,
           )
           .bind(familiaId)
