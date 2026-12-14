@@ -27,7 +27,10 @@ export async function ajustarSaldo(
 ): Promise<Mudanca<AjusteDeSaldo>> {
   const { familiaId, usuarioId } = exigirAdulto(identidade);
   const anterior = await ajustes.buscar(familiaId, id);
-  if (anterior) return semMudanca(anterior);
+  if (anterior) {
+    if (anterior.contaId !== contaId) throw new FalhaDeRegra("estado");
+    return semMudanca(anterior);
+  }
 
   const conta = await contas.buscar(familiaId, contaId);
   if (!conta) throw new FalhaDeRegra("nao_encontrado");

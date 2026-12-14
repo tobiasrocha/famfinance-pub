@@ -149,6 +149,15 @@ describe("FFN-T07-CA-03/CA-04 — rendimento e queda como ajuste", () => {
       .all<{ acao: string }>();
     expect(acoes.results.map((a) => a.acao)).toEqual(["criar"]);
   });
+
+  it("FFN-T07-CA-03: a mesma chave para outra conta é recusada com 409, sem ajustar nenhuma", async () => {
+    await ajustar("invest");
+    const outra = await ajustar("cofrinho");
+
+    expect(outra.status).toBe(409);
+    expect(await total("ajustes_saldo")).toBe(1);
+    expect((await saldos()).saldos.cofrinho).toBe(200_000);
+  });
 });
 
 describe("FFN-T07-CA-05 — o ajuste muda o saldo, não o resto", () => {
