@@ -1,7 +1,6 @@
-import type { RelatorioCategoriaOrcamento } from "@famfinance/core";
+import { percentualDoLimite, type RelatorioCategoriaOrcamento } from "@famfinance/core";
 
 import { exigirAdulto, type Identidade } from "../../_plataforma/auth/identidade";
-import { percentualDoLimite } from "../domain/categoria-orcamento";
 
 /** Atendida pela API pública de `orcamento`. */
 export interface OrcamentoDoMes {

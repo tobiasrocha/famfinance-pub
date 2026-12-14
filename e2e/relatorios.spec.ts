@@ -1,5 +1,5 @@
 /** FFN-T08-CA-01 / CA-04 / CA-05 / CA-06 / CA-07 / CA-12 — despesas por categoria x orçamento (FFN-B-043). */
-import type { RelatorioCategoriaOrcamento } from "@famfinance/core";
+import { percentualDoLimite, type RelatorioCategoriaOrcamento } from "@famfinance/core";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -18,10 +18,7 @@ const item = (
   arquivada,
   limiteCentavos,
   gastoCentavos,
-  percentual:
-    limiteCentavos === null || limiteCentavos === 0
-      ? null
-      : Math.floor((gastoCentavos * 100) / limiteCentavos),
+  percentual: percentualDoLimite(gastoCentavos, limiteCentavos),
 });
 
 const relatorio = (mes: string, itens: Item[]): RelatorioCategoriaOrcamento => ({ mes, itens });

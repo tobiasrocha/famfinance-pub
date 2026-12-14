@@ -1,7 +1,7 @@
 /** FFN-T08-CA-04 — porcentagem do limite, em inteiros (FFN-B-043). */
 import { describe, expect, it } from "vitest";
 
-import { percentualDoLimite } from "../../src/relatorios/domain/categoria-orcamento";
+import { percentualDoLimite } from "@famfinance/core";
 
 describe("percentualDoLimite", () => {
   it.each([
@@ -10,7 +10,11 @@ describe("percentualDoLimite", () => {
     [100, 100, 100],
     [101, 100, 101],
     [799, 1000, 79],
-    [1001, 1000, 100],
+    // Acima do limite nunca mostra 100% (a faixa diz "estourou"): arredonda para cima.
+    [1001, 1000, 101],
+    [1005, 1000, 101],
+    [1500, 1000, 150],
+    [791, 1000, 79],
     [0, 1000, 0],
   ])("FFN-T08-CA-04: gasto %i de limite %i vale %i%%", (gasto, limite, esperado) => {
     expect(percentualDoLimite(gasto, limite)).toBe(esperado);
