@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.29.1](https://github.com/tobiasrocha/famfinance-pub/compare/v0.29.0...v0.29.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **web:** formulario de meta le as contas no formato real da API (FFN-B-028) ([6ba7364](https://github.com/tobiasrocha/famfinance-pub/commit/6ba73645c28ce4514fb97fcb11064c2645319289))
+* **web:** formulario de meta le as contas no formato real da API (FFN-B-028) ([f21db85](https://github.com/tobiasrocha/famfinance-pub/commit/f21db85ce4f41db0e3fd8fd85984042c7cd1a1b7))
+
 ## [0.29.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.28.0...v0.29.0) (2026-12-14)
 
 
