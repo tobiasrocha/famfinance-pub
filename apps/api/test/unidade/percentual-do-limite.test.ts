@@ -10,6 +10,7 @@ describe("percentualDoLimite", () => {
     [100, 100, 100],
     [101, 100, 101],
     [799, 1000, 79],
+    [1001, 1000, 100],
     [0, 1000, 0],
   ])("FFN-T08-CA-04: gasto %i de limite %i vale %i%%", (gasto, limite, esperado) => {
     expect(percentualDoLimite(gasto, limite)).toBe(esperado);

@@ -144,6 +144,24 @@ describe("FFN-T08-CA-04 — o que conta como gasto e como limite", () => {
     expect(itens[0]).toMatchObject({ gastoCentavos: 30_000, percentual: 30 });
   });
 
+  it("FFN-T08-CA-04: lançamento cancelado não conta como gasto", async () => {
+    await limite("o1", "mercado", "2026-12", 100_000);
+    await pagar("p1", "mercado", 30_000, "2026-12-10");
+    await pagar("p2", "mercado", 50_000, "2026-12-11");
+    await db.prepare("UPDATE lancamentos SET estado = 'cancelado' WHERE id = 'p2'").run();
+
+    expect((await ver("2026-12")).itens).toMatchObject([{ gastoCentavos: 30_000, percentual: 30 }]);
+  });
+
+  it("FFN-T08-CA-04: limite 0 com gasto aparece com porcentagem nula", async () => {
+    await limite("o1", "mercado", "2026-12", 0);
+    await pagar("p1", "mercado", 5_000, "2026-12-10");
+
+    expect((await ver("2026-12")).itens).toMatchObject([
+      { limiteCentavos: 0, gastoCentavos: 5_000, percentual: null },
+    ]);
+  });
+
   it("FFN-T08-CA-04: categoria sem limite tem limite e percentual nulos", async () => {
     await pagar("p1", "lazer", 5_000, "2026-12-02");
 
