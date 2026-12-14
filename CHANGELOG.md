@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.30.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.29.1...v0.30.0) (2026-12-14)
+
+
+### Features
+
+* **relatorios:** relatorio despesas por categoria x orcamento (FFN-B-043) ([bcf433f](https://github.com/tobiasrocha/famfinance-pub/commit/bcf433f1e5a578ada1ce59bed6137f1a3bc1c67f))
+* **relatorios:** rota GET /api/v1/relatorios/categoria-orcamento (FFN-B-043) ([cd4d4d4](https://github.com/tobiasrocha/famfinance-pub/commit/cd4d4d41ebf3788a01688a3938c95c897616e392))
+* **relatorios:** tipo e consultas do relatorio por categoria (FFN-B-043) ([175eb88](https://github.com/tobiasrocha/famfinance-pub/commit/175eb8833e990b44a8d2102da53b213bb0049c51))
+* **web:** tela de relatorios por categoria e orcamento (FFN-B-043) ([9af6126](https://github.com/tobiasrocha/famfinance-pub/commit/9af6126a01cf8ee022128492e5853e9c548f0cef))
+
+
+### Bug Fixes
+
+* **relatorios:** acima do limite arredonda para cima e a regra e unica no core (FFN-B-043) ([cbb3845](https://github.com/tobiasrocha/famfinance-pub/commit/cbb3845cf240c276c4f2abdf6ef5458726a9a573))
+
 ## [0.29.1](https://github.com/tobiasrocha/famfinance-pub/compare/v0.29.0...v0.29.1) (2026-12-14)
 
 
