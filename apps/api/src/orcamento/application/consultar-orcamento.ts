@@ -15,6 +15,16 @@ export async function consultarOrcamento(
   consumo: ConsumoPorCategoria,
 ): Promise<OrcamentoDoMes> {
   const { familiaId } = exigirAdulto(identidade);
+  return { mes, itens: await listarOrcamentoDoMes(familiaId, mes, repositorio, consumo) };
+}
+
+/** Sem checar papel: quem chama checa. */
+export async function listarOrcamentoDoMes(
+  familiaId: string,
+  mes: string,
+  repositorio: RepositorioOrcamentos,
+  consumo: ConsumoPorCategoria,
+): Promise<OrcamentoDoMes["itens"]> {
   const [limites, consumos] = await Promise.all([
     repositorio.listar(familiaId, mes),
     consumo.doMes(familiaId, mes),
@@ -25,12 +35,11 @@ export async function consultarOrcamento(
   for (const categoriaId of consumos.keys()) {
     if (!porCategoria.has(categoriaId)) porCategoria.set(categoriaId, null);
   }
-  const itens = [...porCategoria]
+  return [...porCategoria]
     .map(([categoriaId, limiteCentavos]) => ({
       categoriaId,
       limiteCentavos,
       consumoCentavos: consumos.get(categoriaId) ?? 0,
     }))
     .sort((a, b) => a.categoriaId.localeCompare(b.categoriaId));
-  return { mes, itens };
 }
