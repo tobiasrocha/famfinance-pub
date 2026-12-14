@@ -8,7 +8,7 @@
     "@famfinance/core": "workspace:*",
     "@fontsource-variable/inter": "5.3.1",
     "@fontsource-variable/montserrat": "5.3.1",
-    "@radix-ui/react-dialog": "1.3.1",
+    "@radix-ui/react-dialog": "1.3.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "10.1.0"
