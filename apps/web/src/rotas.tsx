@@ -5,6 +5,7 @@ import { EsteAparelho } from "./rotas/configuracoes/EsteAparelho";
 import { PaginaConfiguracoes } from "./rotas/configuracoes/PaginaConfiguracoes";
 import { PaginaContas } from "./rotas/contas/PaginaContas";
 import { PaginaLancamentos } from "./rotas/lancamentos/PaginaLancamentos";
+import { PaginaOrcamento } from "./rotas/orcamento/PaginaOrcamento";
 import { PaginaPainel } from "./rotas/painel/PaginaPainel";
 
 export interface ItemDeMenu {
@@ -35,12 +36,14 @@ export function itensDoMenu(caminho: string, papel: string, comAjuda: boolean): 
     { para: "/", titulo: "Painel", atual: caminho === "/" },
     { para: "/lancamentos", titulo: "Lançamentos", atual: em("/lancamentos") },
     { para: "/contas", titulo: "Contas", atual: em("/contas"), onde: "lateral" },
+    { para: "/orcamento", titulo: "Orçamento", atual: em("/orcamento"), onde: "lateral" },
     { ...configuracoes, onde: "lateral" as const },
     ...(comAjuda ? [{ ...ajuda, onde: "lateral" as const }] : []),
     {
       para: "/mais",
       titulo: "Mais",
-      atual: em("/mais") || em("/contas") || em("/configuracoes") || em("/ajuda"),
+      atual:
+        em("/mais") || em("/contas") || em("/orcamento") || em("/configuracoes") || em("/ajuda"),
       onde: "celular",
     },
   ];
@@ -50,12 +53,14 @@ export function artigoDaTela(caminho: string, papel: string): string {
   if (caminho.startsWith("/ajuda")) return "comum/primeiros-passos";
   if (papel === "filho") return "filho/guia";
   if (caminho === "/configuracoes" && papel === "administrador") return "administrador/guia";
+  if (caminho === "/orcamento") return "adulto/orcamento-e-metas";
   return caminho === "/lancamentos" ? "adulto/lancar-despesa" : "adulto/guia";
 }
 
 const TITULOS: Record<string, string> = {
   "/lancamentos": "Lançamentos",
   "/contas": "Contas",
+  "/orcamento": "Orçamento",
   "/mais": "Mais",
 };
 
@@ -80,6 +85,7 @@ export function Tela(props: {
   }
 
   if (caminho === "/contas" && adulto) return <PaginaContas />;
+  if (caminho === "/orcamento" && adulto) return <PaginaOrcamento />;
   if (caminho === "/lancamentos" && adulto) return <PaginaLancamentos />;
   if (caminho === "/configuracoes") {
     if (administrador) return <PaginaConfiguracoes usuarioId={props.usuarioId} />;
@@ -116,6 +122,11 @@ export function Tela(props: {
           <li>
             <Link para="/contas" className="botao w-full">
               Contas
+            </Link>
+          </li>
+          <li>
+            <Link para="/orcamento" className="botao w-full">
+              Orçamento
             </Link>
           </li>
           <li>
