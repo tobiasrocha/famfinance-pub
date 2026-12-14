@@ -1,4 +1,4 @@
-/** FFN-T07 — contas por grupo, com saldo e transferências. Atualizar saldo chega depois. */
+/** FFN-T07 — contas por grupo, com saldo e transferências. Atualizar saldo das reservas. */
 import { formatarReais } from "@famfinance/core";
 import { useState } from "react";
 
@@ -6,6 +6,7 @@ import { useConsulta, useOnline } from "../../api";
 import { Aviso, Carregando } from "../../componentes/Estados";
 import { useAtalho } from "../../navegacao";
 
+import { FormularioAjusteSaldo } from "./FormularioAjusteSaldo";
 import { FormularioConta } from "./FormularioConta";
 import { FormularioTransferencia } from "./FormularioTransferencia";
 import { BANCOS, GRUPOS, TIPOS, type Conta } from "./tipos";
@@ -34,6 +35,7 @@ export function PaginaContas() {
   const [mensagem, setMensagem] = useState("");
   const [falhou, setFalhou] = useState(false);
   const [transferindo, setTransferindo] = useState(false);
+  const [ajustando, setAjustando] = useState(false);
   /** A transferência recém-feita, enquanto o "Desfazer" está à vista. */
   const [transferida, setTransferida] = useState<string>();
   const consulta = useConsulta<{ contas: Conta[]; valorPoupadoMesCentavos: number }>(
@@ -74,6 +76,13 @@ export function PaginaContas() {
   useAtalho("t", () => {
     if (podeTransferir && editando === null) setTransferindo(true);
   });
+  const reservas = ativas.filter((c) =>
+    ["investimento", "cofrinho", "cofre_fisico"].includes(c.tipo),
+  );
+  const podeAjustar = online && reservas.length > 0;
+  useAtalho("a", () => {
+    if (podeAjustar && editando === null) setAjustando(true);
+  });
 
   return (
     <>
@@ -87,6 +96,14 @@ export function PaginaContas() {
             onClick={() => setTransferindo(true)}
           >
             Transferir
+          </button>
+          <button
+            type="button"
+            className="botao"
+            disabled={!podeAjustar}
+            onClick={() => setAjustando(true)}
+          >
+            Atualizar saldo
           </button>
           <button
             type="button"
@@ -209,7 +226,7 @@ export function PaginaContas() {
         Mostrar arquivadas
       </label>
       <p className="mt-3 hidden text-sm text-text-muted desktop:block">
-        Atalhos: T abre a transferência, ? abre a ajuda.
+        Atalhos: T abre a transferência, A atualiza o saldo, ? abre a ajuda.
       </p>
 
       {transferindo && (
@@ -220,6 +237,21 @@ export function PaginaContas() {
             setTransferindo(false);
             recarregar(`Transferência de ${formatarReais(valorCentavos)} registrada.`);
             setTransferida(id);
+          }}
+        />
+      )}
+
+      {ajustando && (
+        <FormularioAjusteSaldo
+          reservas={reservas}
+          aoFechar={() => setAjustando(false)}
+          aoSalvar={(rendimento) => {
+            setAjustando(false);
+            recarregar(
+              rendimento >= 0
+                ? `Saldo atualizado. Rendimento de ${formatarReais(rendimento)}.`
+                : `Saldo atualizado. Queda de ${formatarReais(-rendimento)}.`,
+            );
           }}
         />
       )}
