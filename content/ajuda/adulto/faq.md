@@ -2,8 +2,8 @@
 titulo: Perguntas frequentes — adulto
 papeis: [administrador, adulto]
 telas: []
-versao: 1.2
-atualizado_em: 2026-12-10
+versao: 1.3
+atualizado_em: 2026-12-14
 ---
 
 # Perguntas frequentes — adulto
@@ -50,7 +50,7 @@ Ainda não. Quando estiver disponível, veja [enviar o PDF de uma conta a pagar]
 
 ## Contas
 **Como registro o rendimento de um investimento?**
-Por enquanto, lance uma receita na categoria **Rendimentos**, na conta do investimento, já como recebida.
+Em **Contas**, toque em **Atualizar saldo** e informe o saldo de hoje da reserva. O FamFinance calcula o rendimento. Ele não é receita e não entra no valor poupado no mês.
 
 ## Privacidade
 **Como vejo, corrijo ou excluo meus dados?**
