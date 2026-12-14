@@ -20,7 +20,7 @@ type Erros = { nome?: string; valor?: string; prazo?: string; envio?: string };
 export function FormularioMeta(props: { aoFechar: () => void; aoSalvar: () => void }) {
   // Uma chave por formulário: reenviar depois de uma falha não duplica (FFN-ADR-011).
   const [chave] = useState(() => gerarUlid());
-  const contas = useConsulta<Conta[]>("/api/v1/contas");
+  const contas = useConsulta<{ contas: Conta[] }>("/api/v1/contas");
   const [nome, setNome] = useState("");
   const [contaId, setContaId] = useState("");
   const [valor, setValor] = useState("");
@@ -32,7 +32,7 @@ export function FormularioMeta(props: { aoFechar: () => void; aoSalvar: () => vo
   const mesAtual = hojeEmSaoPaulo().slice(0, 7);
   const reservas =
     contas.estado === "ok"
-      ? contas.dados.filter((c) => RESERVAS.includes(c.tipo) && c.arquivadaEm === null)
+      ? contas.dados.contas.filter((c) => RESERVAS.includes(c.tipo) && c.arquivadaEm === null)
       : [];
   const conta = contaId || reservas[0]?.id || "";
 

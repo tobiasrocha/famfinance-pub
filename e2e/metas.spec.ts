@@ -66,7 +66,10 @@ async function abrir(page: Page, metas: MetaApi[]) {
     if (url.pathname === "/api/v1/orcamentos") {
       return rota.fulfill({ json: { mes: "2026-12", itens: [] } });
     }
-    if (url.pathname === "/api/v1/contas") return rota.fulfill({ json: CONTAS });
+    // Formato real de GET /api/v1/contas (objeto, não array).
+    if (url.pathname === "/api/v1/contas") {
+      return rota.fulfill({ json: { contas: CONTAS, valorPoupadoMesCentavos: 0 } });
+    }
     if (url.pathname === "/api/v1/metas" && pedido.method() === "GET") {
       return rota.fulfill({ json: { metas } });
     }
