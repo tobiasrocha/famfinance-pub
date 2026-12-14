@@ -27,8 +27,13 @@ export function criarRepositorioAjustes(d1: D1Database): RepositorioAjustes {
         .where(and(eq(ajustesSaldo.familiaId, familiaId), eq(ajustesSaldo.id, id)))
         .get();
       if (linha === undefined) return undefined;
-      const { familiaId: _familia, criadoPor: _autor, ...ajuste } = linha;
-      return ajuste;
+      return {
+        id: linha.id,
+        contaId: linha.contaId,
+        data: linha.data,
+        novoSaldoCentavos: linha.novoSaldoCentavos,
+        rendimentoCentavos: linha.rendimentoCentavos,
+      };
     },
 
     async criar(familiaId, ajuste, criadoPor, ajustesLidos) {
