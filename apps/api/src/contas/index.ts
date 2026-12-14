@@ -60,3 +60,43 @@ export function criarConsultaReservas(d1: D1Database) {
     },
   };
 }
+
+/** Valor poupado por mês: aportes menos resgates de reserva, sem as transferências canceladas. */
+export function criarPoupadoPorMes(d1: D1Database) {
+  return {
+    async porMes(familiaId: string, de: string, ate: string): Promise<ReadonlyMap<string, number>> {
+      const { results } = await d1
+        .prepare(
+          `SELECT substr(data, 1, 7) AS mes,
+                  SUM(CASE tipo WHEN 'aporte_reserva' THEN valor_centavos
+                                WHEN 'resgate_reserva' THEN -valor_centavos ELSE 0 END) AS total
+           FROM transferencias
+           WHERE familia_id = ? AND cancelada_em IS NULL AND data BETWEEN ? AND ?
+           GROUP BY mes`,
+        )
+        .bind(familiaId, `${de}-01`, `${ate}-31`)
+        .all<{ mes: string; total: number }>();
+      return new Map(results.map((linha) => [linha.mes, linha.total]));
+    },
+  };
+}
+
+/** Contas não arquivadas com o saldo de agora (cartão negativo, ajustes incluídos). */
+export function criarSaldosPorConta(d1: D1Database) {
+  const contas = criarRepositorioContas(d1);
+  const movimentos = criarMovimentos(d1);
+  return {
+    async ativas(familiaId: string) {
+      const [lista, soma] = await Promise.all([
+        contas.listar(familiaId, false),
+        movimentos.somar(familiaId),
+      ]);
+      return lista.map((c) => ({
+        id: c.id,
+        nome: c.nome,
+        tipo: c.tipo,
+        saldoCentavos: comSaldo(c, soma.get(c.id)).saldoCentavos,
+      }));
+    },
+  };
+}

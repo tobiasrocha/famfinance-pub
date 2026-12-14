@@ -4,3 +4,4 @@ export * from "./dinheiro";
 export * from "./erros";
 export * from "./ulid";
 export * from "./relatorio-categoria-orcamento";
+export * from "./relatorio-evolucao-saldos";
