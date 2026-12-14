@@ -110,6 +110,10 @@ test("FFN-T06-CA-03: criar a meta ligada ao cofrinho mostra 25%", async ({ page 
   await page.getByRole("button", { name: "Salvar" }).click();
 
   await expect(page.getByText("Meta criada.")).toBeVisible();
+  // O botão do estado vazio sumiu: o foco não pode cair no body (WCAG 2.4.3).
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.tagName))
+    .not.toBe("BODY");
   await expect(item(page, "Viagem")).toContainText("até dez/2027");
   await expect(item(page, "Viagem")).toContainText("25%");
   await expect(item(page, "Viagem").getByRole("progressbar")).toHaveAttribute(

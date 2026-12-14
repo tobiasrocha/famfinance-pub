@@ -66,7 +66,9 @@ export function SecaoMetas() {
         <h2 id="titulo-metas" className="text-2xl">
           Metas
         </h2>
-        {metas.estado === "ok" && metas.dados.metas.length > 0 && botao}
+        {/* Sempre no cabeçalho: com a primeira meta o botão do estado vazio sumiria e o diálogo
+            não teria para onde devolver o foco (WCAG 2.4.3). */}
+        {botao}
       </div>
       <p role="status" className={mensagem ? "mt-3 text-success" : "sr-only"}>
         {mensagem}
@@ -87,7 +89,6 @@ export function SecaoMetas() {
           <p className="mt-1 text-text-muted">
             Ligue uma meta a uma conta de reserva e acompanhe o progresso.
           </p>
-          <div className="mt-2">{botao}</div>
         </Aviso>
       )}
       {metas.estado === "ok" && metas.dados.metas.length > 0 && (
