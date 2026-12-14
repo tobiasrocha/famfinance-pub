@@ -170,16 +170,16 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
 
     const [linha] = executeSql("SELECT * FROM orcamentos WHERE id='orc_01'");
     expect(Object.keys(linha as object).sort()).toEqual(colunasEsperadas.sort());
-    expect(linha).toMatchObject({ categoria_id: "cat_01", mes: "2026-12", limite_centavos: 150000 });
+    expect(linha).toMatchObject({
+      categoria_id: "cat_01",
+      mes: "2026-12",
+      limite_centavos: 150000,
+    });
     expect(() =>
-      executeSql(
-        "INSERT INTO orcamentos VALUES ('orc_02','fam_01','cat_01','2026-12',1)",
-      ),
+      executeSql("INSERT INTO orcamentos VALUES ('orc_02','fam_01','cat_01','2026-12',1)"),
     ).toThrow();
     expect(() =>
-      executeSql(
-        "INSERT INTO orcamentos VALUES ('orc_03','fam_01','cat_01','2027-01',-1)",
-      ),
+      executeSql("INSERT INTO orcamentos VALUES ('orc_03','fam_01','cat_01','2027-01',-1)"),
     ).toThrow();
   }, 30_000);
 });
