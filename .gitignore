@@ -38,10 +38,13 @@ Thumbs.db
 .vite/
 *.tgz
 
-# agentes do Claude Code (cópias de trabalho e temporários)
-.claude/worktrees/
-.claude/tmp/
-.claude/settings.local.json
+# gestão (repositório privado): na pasta de trabalho entra por atalho, nunca é versionada aqui
+/specs/
+/agil/
+/docs/
+/.claude/
+/CLAUDE.md
+/AGENTS.md
 
 # build
 build/
