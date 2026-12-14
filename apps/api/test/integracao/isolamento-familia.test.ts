@@ -45,6 +45,7 @@ const ROTAS_COBERTAS = [
   "POST /api/v1/lancamentos/:id/anexos",
   "GET /api/v1/anexos/:id",
   "DELETE /api/v1/anexos/:id",
+  "POST /api/v1/contas/:id/ajustes",
   "POST /api/v1/categorias",
   "PATCH /api/v1/categorias/:id",
 ];
@@ -89,6 +90,7 @@ async function fotografiaDaFamiliaA() {
     "categorias",
     "lancamentos",
     "transferencias",
+    "ajustes_saldo",
   ];
   return Promise.all(
     tabelas.map(
@@ -120,6 +122,7 @@ beforeEach(async () => {
   await db.batch(
     [
       "DELETE FROM anexos",
+      "DELETE FROM ajustes_saldo",
       "DELETE FROM transferencias",
       "DELETE FROM lancamentos",
       "DELETE FROM recorrencias",
@@ -171,8 +174,14 @@ beforeEach(async () => {
          '2026-12-07', 'comum', '2026-12-07', NULL)`,
     )
     .run();
+  await db
+    .prepare(
+      `INSERT INTO ajustes_saldo VALUES ('ajuste-a', 'fam-a', '${CONTA_A}', '2026-12-07', 100, 0,
+         'u-a-admin')`,
+    )
+    .run();
   antes = await fotografiaDaFamiliaA();
-  expect(antes.map((linhas) => linhas.length)).toEqual([2, 4, 1, 1, 1, 35, 1, 1]);
+  expect(antes.map((linhas) => linhas.length)).toEqual([2, 4, 1, 1, 1, 35, 1, 1, 1]);
 });
 
 describe("FFN-ADR-007 — isolamento entre famílias", () => {
@@ -224,6 +233,16 @@ describe("FFN-ADR-007 — isolamento entre famílias", () => {
     const cancelar = await pedir(ADULTO_B, "DELETE", "/api/v1/transferencias/transf-a");
 
     expect([criar.status, cancelar.status]).toEqual([404, 404]);
+    expect(await fotografiaDaFamiliaA()).toEqual(antes);
+  });
+
+  it("FFN-08: adulto B não ajusta o saldo de conta da família A", async () => {
+    const resposta = await pedir(ADULTO_B, "POST", `/api/v1/contas/${CONTA_A}/ajustes`, {
+      novoSaldoCentavos: 5,
+      data: "2026-12-07",
+    });
+
+    expect(resposta.status).toBe(404);
     expect(await fotografiaDaFamiliaA()).toEqual(antes);
   });
 
