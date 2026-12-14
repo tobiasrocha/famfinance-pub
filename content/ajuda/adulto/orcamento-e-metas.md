@@ -3,13 +3,13 @@ titulo: Orçamento e metas
 papeis: [administrador, adulto]
 telas: [FFN-T06]
 processo: FFN-PR-05
-versao: 1.3
+versao: 1.4
 atualizado_em: 2026-12-14
 ---
 
 # Orçamento e metas
 
-O orçamento por categoria já está disponível. As metas e os avisos de limite ainda não: as seções abaixo sobre eles mostram o que vem a seguir.
+O orçamento por categoria e as metas já estão disponíveis. Os avisos de limite ainda não: a seção sobre eles mostra o que vem a seguir.
 
 ## Definir o orçamento do mês
 1. Abra **Orçamento** e escolha o mês.
@@ -24,13 +24,19 @@ O orçamento por categoria já está disponível. As metas e os avisos de limite
 Os adultos recebem um aviso quando uma categoria chega a **80%** e outro quando chega a **100%** do limite. Cada aviso vem uma única vez por mês e categoria. Exemplo: com limite de R$ 1.500 em Mercado, o aviso de 80% vem em R$ 1.200 e o de 100% em R$ 1.500.
 
 ## Criar uma meta
-*Ainda não disponível.*
+1. Em **Orçamento**, na seção **Metas**, toque em **Nova meta** (ou aperte **M**, fora de um campo de texto).
+2. Dê um nome, escolha a conta de reserva, informe o valor alvo e, se quiser, o prazo (mês e ano).
+3. Toque em **Salvar**. Exemplos: reserva de emergência de 6 vezes as despesas do mês; viagem de R$ 8.000 até dez/27.
 
-1. Em **Orçamento**, na seção Metas, toque em **Nova meta**.
-2. Dê um nome, escolha a conta de reserva, o valor e o prazo.
-3. Exemplos: reserva de emergência de 6 vezes as despesas do mês; viagem de R$ 8.000 até dez/27.
+A conta de reserva é uma conta de **investimento**, **cofrinho** ou **cofre em casa**, e precisa estar ativa. Sem internet, as metas só podem ser vistas.
 
-O progresso mostra quanto da reserva já foi guardado.
+## O progresso da meta
+O progresso é o saldo da conta de reserva dividido pelo valor alvo. Exemplo: um cofrinho com R$ 2.000 e uma meta de R$ 8.000 mostra 25%. Quando você atualiza o saldo de um investimento, o progresso já considera o rendimento.
+
+- Ao chegar a 100% (ou mais), a meta mostra **meta atingida**; a barra nunca passa de 100%.
+- Duas metas na mesma conta usam o saldo **inteiro** de cada uma: com R$ 2.000 no cofrinho, uma meta de R$ 8.000 mostra 25% e outra de R$ 4.000 mostra 50%. O saldo não é dividido entre elas.
+- Se a conta for arquivada depois, a meta continua na lista com o aviso **conta arquivada**.
+- O prazo não pode ser anterior ao mês atual. Sem prazo, a lista mostra "sem prazo".
 
 ## Dicas
 - Guardar dinheiro é uma transferência para uma reserva: ela não conta como despesa e aparece como **valor poupado**.
