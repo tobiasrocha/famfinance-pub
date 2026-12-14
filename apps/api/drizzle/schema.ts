@@ -268,3 +268,23 @@ export const orcamentos = sqliteTable(
     unique("orcamentos_familia_categoria_mes").on(tabela.familiaId, tabela.categoriaId, tabela.mes),
   ],
 );
+
+/** `migrations/0009_metas.sql` (FFN-RF-017). */
+export const metas = sqliteTable(
+  "metas",
+  {
+    id: text("id").primaryKey(),
+    familiaId: text("familia_id").notNull(),
+    nome: text("nome").notNull(),
+    contaReservaId: text("conta_reserva_id")
+      .notNull()
+      .references(() => contas.id),
+    valorAlvoCentavos: integer("valor_alvo_centavos").notNull(),
+    prazo: text("prazo"),
+    criadaEm: text("criada_em").notNull(),
+  },
+  (tabela) => [
+    check("metas_valor_alvo_check", sql`${tabela.valorAlvoCentavos} > 0`),
+    index("idx_metas_familia").on(tabela.familiaId),
+  ],
+);
