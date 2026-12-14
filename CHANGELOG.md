@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.29.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.28.0...v0.29.0) (2026-12-14)
+
+
+### Features
+
+* **contas:** consulta de reservas com saldo (FFN-B-028) ([a5c599c](https://github.com/tobiasrocha/famfinance-pub/commit/a5c599c5d34d44c33a1b942b4e034d8f75abb863))
+* **metas:** API de metas ligadas a reservas (FFN-B-028) ([60dd566](https://github.com/tobiasrocha/famfinance-pub/commit/60dd566b1bc852503351b188be434903b15d8a1e))
+* **metas:** metas ligadas a contas de reserva (FFN-B-028) ([d67e507](https://github.com/tobiasrocha/famfinance-pub/commit/d67e507c6d31598786b16ca5eb9f22f6bbbd172f))
+* **metas:** tabela de metas (FFN-B-028) ([c9f4339](https://github.com/tobiasrocha/famfinance-pub/commit/c9f43398943f2ffa1a0509fc92b3c9c10383e01d))
+* **web:** seção de metas na tela de orçamento (FFN-B-028) ([0d53b23](https://github.com/tobiasrocha/famfinance-pub/commit/0d53b23a5065c204250c3a5d4a5ec2027f20a399))
+
+
+### Bug Fixes
+
+* **metas:** só quem insere a meta grava a auditoria (FFN-B-028) ([6541311](https://github.com/tobiasrocha/famfinance-pub/commit/6541311f3aa03606074fc8ed88664a57e65a722c))
+* **web:** botão Nova meta sempre no cabeçalho para o foco não se perder (FFN-B-028) ([d656fda](https://github.com/tobiasrocha/famfinance-pub/commit/d656fda9f0d62d41f18f6d6080bfafd6d8301738))
+
 ## [0.28.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.27.0...v0.28.0) (2026-12-14)
 
 
