@@ -3,7 +3,7 @@ import type { D1Database } from "@cloudflare/workers-types";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { criarApp } from "../../src/_plataforma/http/app";
-import { criarSaldoDasContas } from "../../src/contas/index";
+import { criarConsultaReservas, criarSaldoDasContas } from "../../src/contas/index";
 import { criarD1DeTeste } from "../fixtures/d1";
 
 const ADULTO = "adulto@example.com";
@@ -70,5 +70,32 @@ describe("FFN-T07-CA-05 — o saldo soma o rendimento", () => {
     await ajuste("a1", "fam-b", 99_999);
 
     expect(await criarSaldoDasContas(db).somarAtivas("fam-a")).toBe(1_600_000);
+  });
+});
+
+describe("FFN-T06-CA-12 — consulta de reservas para as metas", () => {
+  it("FFN-T06-CA-12: devolve as contas da família, arquivadas inclusive, com o saldo já ajustado", async () => {
+    await db
+      .prepare(
+        "INSERT INTO contas VALUES ('antiga', 'fam-a', 'Antiga', 'cofrinho', NULL, NULL, 500, '2026-02-01', '2026-01-01')",
+      )
+      .run();
+    await db
+      .prepare(
+        "INSERT INTO contas VALUES ('alheia', 'fam-b', 'Alheia', 'cofrinho', NULL, NULL, 9, NULL, '2026-01-01')",
+      )
+      .run();
+    await ajuste("a1", "fam-a", 12_000);
+
+    const reservas = await criarConsultaReservas(db).daFamilia("fam-a");
+
+    expect([...reservas.keys()].sort()).toEqual(["antiga", "invest"]);
+    expect(reservas.get("invest")).toEqual({
+      nome: "Invest",
+      tipo: "investimento",
+      arquivada: false,
+      saldoCentavos: 1_612_000,
+    });
+    expect(reservas.get("antiga")).toMatchObject({ arquivada: true, saldoCentavos: 500 });
   });
 });
