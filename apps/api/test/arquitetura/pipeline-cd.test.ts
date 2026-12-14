@@ -185,12 +185,15 @@ describe("FFN-15-CA-11 — conferências antes do deploy e máscara das variante
 });
 
 describe("FFN-15-CA-11 — a tag do release-please é só vX.Y.Z (B-042.2)", () => {
-  it("não leva o nome do componente na tag e o manifesto está na 0.26.0", () => {
+  it("não leva o nome do componente na tag e o manifesto tem uma versão X.Y.Z", () => {
     const config = JSON.parse(ler("release-please-config.json")) as {
       packages: Record<string, { "include-component-in-tag"?: boolean }>;
     };
     expect(config.packages["."]?.["include-component-in-tag"]).toBe(false);
-    expect(JSON.parse(ler(".release-please-manifest.json"))).toEqual({ ".": "0.26.0" });
+    // A versão não é fixada: o release-please a sobe a cada release.
+    const manifesto = JSON.parse(ler(".release-please-manifest.json")) as Record<string, string>;
+    expect(Object.keys(manifesto)).toEqual(["."]);
+    expect(manifesto["."]).toMatch(/^\d+\.\d+\.\d+$/);
   });
 });
 

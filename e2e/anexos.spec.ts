@@ -111,7 +111,9 @@ test("FFN-RF-026: anexar sem metadados, ver e excluir", async ({ page }) => {
   await janela(page).getByRole("button", { name: "Confirmar exclusão Foto 1" }).click();
 
   await expect(janela(page).getByText("Foto 1 · 2 KB")).toHaveCount(0);
-  expect(pedidos).toEqual(["POST /api/v1/lancamentos/l1/anexos", "DELETE /api/v1/anexos/a1"]);
+  await expect
+    .poll(() => pedidos)
+    .toEqual(["POST /api/v1/lancamentos/l1/anexos", "DELETE /api/v1/anexos/a1"]);
   expect(violacoes).toEqual([]);
 });
 
