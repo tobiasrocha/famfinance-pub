@@ -35,6 +35,7 @@ const ROTAS_COBERTAS = [
   "POST /api/v1/lancamentos/:id/pagamento",
   "DELETE /api/v1/lancamentos/:id/pagamento",
   "GET /api/v1/painel",
+  "GET /api/v1/relatorios/categoria-orcamento",
   "GET /api/v1/transferencias",
   "POST /api/v1/transferencias",
   "DELETE /api/v1/transferencias/:id",
