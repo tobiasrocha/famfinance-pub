@@ -9,6 +9,7 @@ import type { OpcaoCategoria } from "../lancamentos/tipos";
 import { somarMeses } from "../lancamentos/tipos";
 
 import { LinhaDeOrcamento, type Resultado } from "./LinhaDeOrcamento";
+import { SecaoMetas } from "./SecaoMetas";
 
 interface ItemDeOrcamento {
   categoriaId: string;
@@ -107,67 +108,72 @@ export function PaginaOrcamento() {
       </div>
       <SeletorDeMes mes={mes} aoMudar={setMes} />
 
-      {!online && <Aviso>Sem internet. Mostrando os dados salvos.</Aviso>}
-      <p role="status" className={mensagem ? "mt-3 text-success" : "sr-only"}>
-        {mensagem}
-      </p>
-      {falhou && <Aviso alerta>Não conseguimos salvar. Tente de novo.</Aviso>}
+      <div className="tablet:grid tablet:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] tablet:items-start tablet:gap-6">
+        <div className="min-w-0">
+          {!online && <Aviso>Sem internet. Mostrando os dados salvos.</Aviso>}
+          <p role="status" className={mensagem ? "mt-3 text-success" : "sr-only"}>
+            {mensagem}
+          </p>
+          {falhou && <Aviso alerta>Não conseguimos salvar. Tente de novo.</Aviso>}
 
-      {negado && <Aviso alerta>Esta área é só para adultos.</Aviso>}
-      {!negado && falha && (
-        <Aviso alerta>
-          <p>Não conseguimos carregar o orçamento.</p>
-          <button type="button" className="botao mt-2" onClick={() => recarregar("")}>
-            Tentar de novo
-          </button>
-        </Aviso>
-      )}
-      {!falha && !pronto && <Carregando />}
-
-      {pronto && (
-        <>
-          {semLimites && (
-            <Aviso>
-              <p>Defina quanto quer gastar em cada categoria.</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  className="botao"
-                  disabled={!online}
-                  onClick={() => void copiar()}
-                >
-                  Copiar orçamento do mês anterior
-                </button>
-                <button
-                  type="button"
-                  className="botao"
-                  disabled={!online}
-                  onClick={() => lista.current?.querySelector("input")?.focus()}
-                >
-                  Definir do zero
-                </button>
-              </div>
+          {negado && <Aviso alerta>Esta área é só para adultos.</Aviso>}
+          {!negado && falha && (
+            <Aviso alerta>
+              <p>Não conseguimos carregar o orçamento.</p>
+              <button type="button" className="botao mt-2" onClick={() => recarregar("")}>
+                Tentar de novo
+              </button>
             </Aviso>
           )}
-          {ordenadas.length === 0 ? (
-            <Aviso>Cadastre categorias de despesa em Configurações para definir limites.</Aviso>
-          ) : (
-            <ul ref={lista} className="mt-4 grid gap-3">
-              {ordenadas.map(({ categoria, filha }) => (
-                <LinhaDeOrcamento
-                  key={`${mes}-${categoria.id}`}
-                  nome={categoria.nome}
-                  filha={filha}
-                  limiteCentavos={limiteDe(categoria.id)}
-                  consumoCentavos={itens.get(categoria.id)?.consumoCentavos ?? 0}
-                  editavel={online}
-                  aoSalvar={(limite) => salvar(categoria.id, limite)}
-                />
-              ))}
-            </ul>
+          {!falha && !pronto && <Carregando />}
+
+          {pronto && (
+            <>
+              {semLimites && (
+                <Aviso>
+                  <p>Defina quanto quer gastar em cada categoria.</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="botao"
+                      disabled={!online}
+                      onClick={() => void copiar()}
+                    >
+                      Copiar orçamento do mês anterior
+                    </button>
+                    <button
+                      type="button"
+                      className="botao"
+                      disabled={!online}
+                      onClick={() => lista.current?.querySelector("input")?.focus()}
+                    >
+                      Definir do zero
+                    </button>
+                  </div>
+                </Aviso>
+              )}
+              {ordenadas.length === 0 ? (
+                <Aviso>Cadastre categorias de despesa em Configurações para definir limites.</Aviso>
+              ) : (
+                <ul ref={lista} className="mt-4 grid gap-3">
+                  {ordenadas.map(({ categoria, filha }) => (
+                    <LinhaDeOrcamento
+                      key={`${mes}-${categoria.id}`}
+                      nome={categoria.nome}
+                      filha={filha}
+                      limiteCentavos={limiteDe(categoria.id)}
+                      consumoCentavos={itens.get(categoria.id)?.consumoCentavos ?? 0}
+                      editavel={online}
+                      aoSalvar={(limite) => salvar(categoria.id, limite)}
+                    />
+                  ))}
+                </ul>
+              )}
+            </>
           )}
-        </>
-      )}
+        </div>
+        <SecaoMetas />
+      </div>
     </>
   );
 }

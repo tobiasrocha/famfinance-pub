@@ -40,6 +40,7 @@ async function abrir(
       return rota.fulfill({ json: { usuarioId: "u1", papel: "adulto", flags: [] } });
     }
     if (url.pathname === "/api/v1/categorias") return rota.fulfill({ json: CATEGORIAS });
+    if (url.pathname === "/api/v1/metas") return rota.fulfill({ json: { metas: [] } });
     if (url.pathname === "/api/v1/orcamentos" && pedido.method() === "GET") {
       const mes = url.searchParams.get("mes") ?? "";
       const doMes = limites[mes] ?? {};
@@ -266,6 +267,7 @@ test("FFN-T06-CA-01: erro ao carregar permite tentar de novo", async ({ page }) 
       return rota.fulfill({ json: { usuarioId: "u1", papel: "adulto", flags: [] } });
     }
     if (caminho === "/api/v1/categorias") return rota.fulfill({ json: CATEGORIAS });
+    if (caminho === "/api/v1/metas") return rota.fulfill({ json: { metas: [] } });
     return falhou
       ? rota.fulfill({ status: 500 })
       : rota.fulfill({ json: { mes: "2026-12", itens: [] } });
