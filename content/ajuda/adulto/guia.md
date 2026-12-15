@@ -77,7 +77,7 @@ Só entram as despesas **já pagas** no mês. Categoria sem limite aparece só c
 
 **Fluxo projetado:** escolha a aba **Fluxo projetado**. Ela mostra, para os próximos 6 meses a partir do mês atual, as receitas e despesas previstas, as parcelas e as recorrências que o app ainda não gerou (como o aluguel), e o saldo projetado de cada mês, que parte do saldo do mês anterior e, no primeiro, do saldo de hoje. Despesa atrasada entra no mês atual. Lançamento já pago e transferência entre suas contas não entram, e o mês que já tem a recorrência gerada conta uma vez só. Recorrência pausada ou encerrada não é projetada. Quando o saldo projetado fica abaixo de zero, o mês mostra o ícone e o texto **saldo negativo**. O seletor de mês some, porque o horizonte é sempre de 6 meses.
 
-**Exportar** ainda não está disponível.
+**Exportar CSV:** em qualquer aba, toque em **Exportar CSV** para baixar o relatório que está na tela. O arquivo abre no Excel e no Google Planilhas, com as mesmas linhas e colunas da tabela, valores em reais com vírgula (ex.: 1200,00) e acentos corretos. O nome é `relatorio-<tipo>-<mês>.csv`. Se um nome de categoria ou de conta começar com `=`, `+`, `-` ou `@`, o arquivo coloca uma aspa simples na frente, para a planilha não tratá-lo como fórmula. O botão fica desligado sem internet. Exportar em PDF ainda não está disponível.
 
 **Se algo der errado:** se aparecer "Sem internet. Este relatório pode estar desatualizado.", o que você vê é o último relatório aberto nesta visita. Se aparecer "Não conseguimos gerar o relatório.", toque em **Tentar de novo**.
 
