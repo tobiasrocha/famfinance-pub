@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.33.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.32.0...v0.33.0) (2026-12-15)
+
+
+### Features
+
+* **relatorios:** exportar o relatorio exibido em CSV (FFN-B-046) ([293b2d7](https://github.com/tobiasrocha/famfinance-pub/commit/293b2d7173eaed928eaa0bc4607577fad9941f9e))
+* **web:** exportar o relatorio exibido em CSV (FFN-B-046) ([98808a7](https://github.com/tobiasrocha/famfinance-pub/commit/98808a7246a371333806d43d2aa004ae93ffe944))
+
 ## [0.32.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.31.0...v0.32.0) (2026-12-15)
 
 
