@@ -1,4 +1,4 @@
-/** GET/POST /api/v1/metas (FFN-RF-017). */
+/** GET/POST /api/v1/metas e PATCH /api/v1/metas/:id (FFN-RF-017, FFN-RF-023). */
 import { hojeEmSaoPaulo } from "@famfinance/core";
 import type { Context, Hono } from "hono";
 import { z } from "zod";
@@ -12,6 +12,7 @@ import { lerChaveDeCriacao } from "../../_plataforma/http/idempotencia";
 import { lerCorpo } from "../../_plataforma/http/ler-corpo";
 import { criarConsultaReservas } from "../../contas/index";
 import { criarRepositorioMetas } from "../adapters/repositorio-metas-d1";
+import { alterarMeta } from "../application/alterar-meta";
 import { criarMeta } from "../application/criar-meta";
 import { listarMetas } from "../application/listar-metas";
 import { VALOR_ALVO_MAXIMO_CENTAVOS } from "../domain/meta";
@@ -25,7 +26,10 @@ const nova = z.strictObject({
     .string()
     .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
     .optional(),
+  visivelFilhos: z.boolean().optional(),
 });
+
+const alteracao = z.strictObject({ visivelFilhos: z.boolean() });
 
 // O middleware de autenticação já exigiu o binding para resolver a identidade.
 const banco = (c: Context<AmbienteApp>) => c.env.DB as D1Database;
@@ -65,6 +69,20 @@ export function registrarRotasMetas(app: Hono<AmbienteApp>): void {
         hojeEmSaoPaulo(),
       ),
       status,
+    );
+  });
+
+  app.patch("/api/v1/metas/:id", async (c) => {
+    exigirAdulto(c.get("identidade")); // 403 antes de ler o corpo
+    const corpo = await lerCorpo(c, alteracao);
+    if (corpo === undefined) return problema(400);
+    const alterar = comAuditoria(
+      { entidade: "meta", acao: "alterar" },
+      criarRepositorioAuditoria(banco(c)),
+      alterarMeta,
+    );
+    return c.json(
+      await alterar(c.get("identidade"), c.req.param("id"), corpo, criarRepositorioMetas(banco(c))),
     );
   });
 }

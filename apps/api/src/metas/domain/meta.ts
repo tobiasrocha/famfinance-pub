@@ -7,6 +7,8 @@ export interface Meta {
   /** Mês `YYYY-MM`; sem prazo é `null`. */
   prazo: string | null;
   criadaEm: string;
+  /** FFN-RF-023: o filho vê só nome e progresso das metas marcadas. */
+  visivelFilhos: boolean;
 }
 
 /** R$ 100 milhões: o mesmo teto do orçamento. */

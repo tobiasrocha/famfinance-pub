@@ -12,13 +12,15 @@ export interface NovaMeta {
   contaReservaId: string;
   valorAlvoCentavos: number;
   prazo?: string | undefined;
+  visivelFilhos?: boolean | undefined;
 }
 
 const igual = (meta: Meta, entrada: NovaMeta) =>
   meta.nome === entrada.nome &&
   meta.contaReservaId === entrada.contaReservaId &&
   meta.valorAlvoCentavos === entrada.valorAlvoCentavos &&
-  meta.prazo === (entrada.prazo ?? null);
+  meta.prazo === (entrada.prazo ?? null) &&
+  meta.visivelFilhos === (entrada.visivelFilhos ?? false);
 
 const repetida = (meta: Meta): Mudanca<Meta> => ({
   entidadeId: meta.id,
@@ -57,6 +59,7 @@ export async function criarMeta(
     valorAlvoCentavos: entrada.valorAlvoCentavos,
     prazo: entrada.prazo ?? null,
     criadaEm: new Date().toISOString(),
+    visivelFilhos: entrada.visivelFilhos ?? false,
   };
   const inserida = await repositorio.criar(familiaId, meta);
   // Id que outro envio gravou no meio, ou que é de outra família: o cliente confere e tenta de novo.

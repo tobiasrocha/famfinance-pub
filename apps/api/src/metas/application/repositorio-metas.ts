@@ -7,6 +7,8 @@ export interface RepositorioMetas {
   buscar(familiaId: string, id: string): Promise<Meta | undefined>;
   /** `ON CONFLICT(id) DO NOTHING`: nada é sobrescrito. `false` = o id já existia (nada inserido). */
   criar(familiaId: string, meta: Meta): Promise<boolean>;
+  /** `true` = a meta da família foi achada e atualizada. */
+  alterarVisibilidade(familiaId: string, id: string, visivelFilhos: boolean): Promise<boolean>;
 }
 
 /** Contas da família com o saldo (`criarConsultaReservas(d1).daFamilia`). */

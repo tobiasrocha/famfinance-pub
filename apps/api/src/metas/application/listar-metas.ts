@@ -15,6 +15,7 @@ export interface MetaComProgresso {
   saldoCentavos: number;
   progressoPercentual: number;
   atingida: boolean;
+  visivelFilhos: boolean;
 }
 
 export async function listarMetas(
@@ -36,6 +37,7 @@ export async function listarMetas(
         contaArquivada: conta.arquivada,
         valorAlvoCentavos: meta.valorAlvoCentavos,
         prazo: meta.prazo,
+        visivelFilhos: meta.visivelFilhos,
         saldoCentavos: conta.saldoCentavos,
         ...progressoDaMeta(conta.saldoCentavos, meta.valorAlvoCentavos),
       },

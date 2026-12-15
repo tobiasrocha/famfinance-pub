@@ -18,6 +18,7 @@ export function criarRepositorioMetas(d1: D1Database): RepositorioMetas {
           valorAlvoCentavos: metas.valorAlvoCentavos,
           prazo: metas.prazo,
           criadaEm: metas.criadaEm,
+          visivelFilhos: metas.visivelFilhos,
         })
         .from(metas)
         .where(eq(metas.familiaId, familiaId))
@@ -33,6 +34,7 @@ export function criarRepositorioMetas(d1: D1Database): RepositorioMetas {
           valorAlvoCentavos: metas.valorAlvoCentavos,
           prazo: metas.prazo,
           criadaEm: metas.criadaEm,
+          visivelFilhos: metas.visivelFilhos,
         })
         .from(metas)
         .where(and(eq(metas.familiaId, familiaId), eq(metas.id, id)))
@@ -44,6 +46,15 @@ export function criarRepositorioMetas(d1: D1Database): RepositorioMetas {
         .insert(metas)
         .values({ ...meta, familiaId })
         .onConflictDoNothing({ target: metas.id })
+        .run();
+      return resultado.meta.changes === 1;
+    },
+
+    async alterarVisibilidade(familiaId, id, visivelFilhos) {
+      const resultado = await db
+        .update(metas)
+        .set({ visivelFilhos })
+        .where(and(eq(metas.familiaId, familiaId), eq(metas.id, id)))
         .run();
       return resultado.meta.changes === 1;
     },
