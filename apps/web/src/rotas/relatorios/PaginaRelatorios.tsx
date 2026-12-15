@@ -16,6 +16,15 @@ import { GraficoCategorias } from "./GraficoCategorias";
 import { GraficoEvolucao } from "./GraficoEvolucao";
 import { GraficoFluxo } from "./GraficoFluxo";
 import { GraficoSaldos } from "./GraficoSaldos";
+import {
+  baixarCsv,
+  nomeDoCsv,
+  tabelaCategorias,
+  tabelaEvolucao,
+  tabelaFluxo,
+  tabelaSaldos,
+  type Tabela,
+} from "./csv";
 
 const ABAS = [
   { id: "categoria", nome: "Por categoria", porMes: true },
@@ -30,10 +39,17 @@ function Relatorio<T>({
   url,
   vazio,
   filho,
+  online,
+  arquivo,
+  tabela,
 }: {
   url: string;
   vazio: (dados: T) => boolean;
   filho: (dados: T) => ReactNode;
+  online: boolean;
+  /** Nome do CSV e a tabela dele (FFN-T08-CA-03). */
+  arquivo: string;
+  tabela: (dados: T) => Tabela;
 }) {
   const [revisao, setRevisao] = useState(0);
   const relatorio = useConsulta<T>(url, revisao);
@@ -55,7 +71,17 @@ function Relatorio<T>({
         (vazio(relatorio.dados) ? (
           <Aviso>Ainda não há dados neste período.</Aviso>
         ) : (
-          filho(relatorio.dados)
+          <>
+            <button
+              type="button"
+              className="botao mt-3"
+              disabled={!online}
+              onClick={() => baixarCsv(arquivo, tabela(relatorio.dados))}
+            >
+              Exportar CSV
+            </button>
+            {filho(relatorio.dados)}
+          </>
         ))}
     </>
   );
@@ -65,6 +91,7 @@ export function PaginaRelatorios() {
   const online = useOnline();
   const [mes, setMes] = useState(() => hojeEmSaoPaulo().slice(0, 7));
   const [aba, setAba] = useState<Aba>("categoria");
+  const hoje = hojeEmSaoPaulo().slice(0, 7);
 
   return (
     <>
@@ -92,6 +119,9 @@ export function PaginaRelatorios() {
           url={`/api/v1/relatorios/categoria-orcamento?mes=${mes}`}
           vazio={(d) => d.itens.length === 0}
           filho={(d) => <GraficoCategorias itens={d.itens} />}
+          online={online}
+          arquivo={nomeDoCsv("categoria", mes)}
+          tabela={(d) => tabelaCategorias(d.itens)}
         />
       )}
       {aba === "evolucao" && (
@@ -99,6 +129,9 @@ export function PaginaRelatorios() {
           url={`/api/v1/relatorios/evolucao-12-meses?mes=${mes}`}
           vazio={(d) => d.meses.length === 0}
           filho={(d) => <GraficoEvolucao meses={d.meses} />}
+          online={online}
+          arquivo={nomeDoCsv("evolucao-12-meses", mes)}
+          tabela={(d) => tabelaEvolucao(d.meses)}
         />
       )}
       {aba === "saldos" && (
@@ -106,6 +139,9 @@ export function PaginaRelatorios() {
           url="/api/v1/relatorios/saldos"
           vazio={(d) => d.contas.length === 0}
           filho={(d) => <GraficoSaldos relatorio={d} />}
+          online={online}
+          arquivo={nomeDoCsv("saldos", hoje)}
+          tabela={tabelaSaldos}
         />
       )}
       {aba === "fluxo" && (
@@ -113,6 +149,9 @@ export function PaginaRelatorios() {
           url="/api/v1/relatorios/fluxo-projetado"
           vazio={(d) => d.meses.length === 0}
           filho={(d) => <GraficoFluxo relatorio={d} />}
+          online={online}
+          arquivo={nomeDoCsv("fluxo-projetado", hoje)}
+          tabela={(d) => tabelaFluxo(d.meses)}
         />
       )}
     </>

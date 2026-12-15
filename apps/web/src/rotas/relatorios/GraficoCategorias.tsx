@@ -7,7 +7,7 @@ import { maximoDaEscala, posicaoNaEscala } from "./escala";
 
 type Item = RelatorioCategoriaOrcamento["itens"][number];
 
-const SITUACAO: Record<Faixa, { icone: string; texto: string; classe: string }> = {
+export const SITUACAO: Record<Faixa, { icone: string; texto: string; classe: string }> = {
   ok: { icone: "✓", texto: "dentro do limite", classe: "text-success" },
   "sem-limite": { icone: "", texto: "sem limite", classe: "text-text-muted" },
   perto: { icone: "⚠", texto: "perto do limite", classe: "text-warning" },
