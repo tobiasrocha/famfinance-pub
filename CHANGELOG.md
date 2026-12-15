@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.32.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.31.0...v0.32.0) (2026-12-15)
+
+
+### Features
+
+* **relatorios:** fluxo de caixa projetado de 6 meses (FFN-B-045) ([11ad0d3](https://github.com/tobiasrocha/famfinance-pub/commit/11ad0d3f2084c5bf80726a1ca9ea014edceccb18))
+* **relatorios:** rota do fluxo de caixa projetado de 6 meses (FFN-B-045) ([6e7a2d0](https://github.com/tobiasrocha/famfinance-pub/commit/6e7a2d0c2daeca3400a344636d3109eb7e3a549a))
+* **web:** aba de fluxo projetado de 6 meses nos relatorios (FFN-B-045) ([ccf403e](https://github.com/tobiasrocha/famfinance-pub/commit/ccf403e35dd72d9560a6a237049546aede1f3fb3))
+
 ## [0.31.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.30.0...v0.31.0) (2026-12-15)
 
 
