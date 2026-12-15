@@ -37,6 +37,7 @@ const ROTAS_COBERTAS = [
   "GET /api/v1/painel",
   "GET /api/v1/relatorios/categoria-orcamento",
   "GET /api/v1/relatorios/evolucao-12-meses",
+  "GET /api/v1/relatorios/fluxo-projetado",
   "GET /api/v1/relatorios/saldos",
   "GET /api/v1/transferencias",
   "POST /api/v1/transferencias",

@@ -37,3 +37,38 @@ export function ocorrencias(
   }
   return lista;
 }
+
+export interface RecorrenciaProjetada {
+  recorrenciaId: string;
+  categoriaId: string;
+  competencia: string;
+  vencimento: string;
+  valorCentavos: number;
+}
+
+/**
+ * Ocorrências ainda não geradas dos `quantidade` meses a partir de `mesInicial`.
+ * `geradas` traz `recorrenciaId|competencia` de quem já existe em qualquer estado.
+ */
+export function projetarRecorrencias(
+  regras: readonly Recorrencia[],
+  geradas: ReadonlySet<string>,
+  mesInicial: string,
+  quantidade: number,
+): RecorrenciaProjetada[] {
+  // `ocorrencias` vai até o mês seguinte a `hoje`: recuar um mês fecha a janela.
+  const hoje = mesesDepois(`${mesInicial}-01`, quantidade - 2);
+  return regras
+    .filter((regra) => regra.ativa)
+    .flatMap((regra) =>
+      ocorrencias(regra, `${mesInicial}-01`, hoje)
+        .filter(({ competencia }) => !geradas.has(`${regra.id}|${competencia}`))
+        .map(({ competencia, vencimento }) => ({
+          recorrenciaId: regra.id,
+          categoriaId: regra.categoriaId,
+          competencia,
+          vencimento,
+          valorCentavos: regra.valorCentavos,
+        })),
+    );
+}
