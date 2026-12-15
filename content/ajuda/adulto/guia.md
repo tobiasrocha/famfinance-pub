@@ -15,7 +15,7 @@ atualizado_em: 2026-12-14
 - Buscar lançamentos e anexar comprovantes.
 - Cuidar das contas, reservas e transferências.
 
-Envio de PDF de contas, importação de extratos, orçamento, metas e a maior parte dos relatórios ainda não estão no app. Por enquanto, em **Relatórios**, você vê as despesas por categoria contra o orçamento.
+Envio de PDF de contas, importação de extratos, orçamento, metas e a maior parte dos relatórios ainda não estão no app. Por enquanto, em **Relatórios**, você vê as despesas por categoria contra o orçamento, a evolução de 12 meses e os saldos por conta.
 
 ## Antes de começar
 Entre com a sua conta Google (veja [Primeiros passos](../comum/primeiros-passos.md)). No celular, use a barra de baixo; no computador, o menu lateral.
@@ -71,7 +71,11 @@ O rendimento não é receita e não entra no **valor poupado no mês**: só o sa
 
 Só entram as despesas **já pagas** no mês. Categoria sem limite aparece só com o gasto ("sem limite"). Categoria arquivada só aparece se teve gasto no mês.
 
-Evolução de 12 meses, fluxo de caixa projetado, saldos por conta e **Exportar** ainda não estão disponíveis.
+**Evolução 12 meses:** escolha a aba **Evolução 12 meses**. Ela mostra, mês a mês, as receitas pagas, as despesas pagas e o **valor poupado** (aportes menos resgates de reservas). O mês escolhido no seletor é o último da série. Mês sem movimento aparece com R$ 0,00, e o valor poupado fica negativo quando você resgata mais do que guarda.
+
+**Saldos:** escolha a aba **Saldos**. Ela mostra o saldo de hoje de cada conta ativa, já com os ajustes de saldo das reservas, e o total. O cartão aparece negativo, com a palavra "negativo" ao lado do ícone. Contas arquivadas não entram, e o seletor de mês some, porque o saldo é sempre o de agora.
+
+Fluxo de caixa projetado e **Exportar** ainda não estão disponíveis.
 
 **Se algo der errado:** se aparecer "Sem internet. Este relatório pode estar desatualizado.", o que você vê é o último relatório aberto nesta visita. Se aparecer "Não conseguimos gerar o relatório.", toque em **Tentar de novo**.
 

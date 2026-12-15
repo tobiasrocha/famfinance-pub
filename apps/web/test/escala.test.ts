@@ -22,3 +22,11 @@ describe("FFN-T08-CA-12: escala das barras", () => {
     expect(posicaoNaEscala(500, 100)).toBe(100);
   });
 });
+
+describe("FFN-T08-CA-12: escala por valor absoluto (evolução e saldos)", () => {
+  it("o maior valor em módulo vira 100%, com negativos incluídos", async () => {
+    const { maximoAbsoluto } = await import("../src/rotas/relatorios/escala");
+    expect(maximoAbsoluto([50_000, -120_000, 30_000])).toBe(120_000);
+    expect(maximoAbsoluto([])).toBe(0);
+  });
+});

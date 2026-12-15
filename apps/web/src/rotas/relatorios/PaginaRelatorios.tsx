@@ -1,29 +1,43 @@
-/** FFN-T08 — despesas por categoria contra o orçamento do mês (FFN-B-043). */
-import { hojeEmSaoPaulo, type RelatorioCategoriaOrcamento } from "@famfinance/core";
-import { useState } from "react";
+/** FFN-T08 — relatórios do mês: por categoria (B-043), evolução de 12 meses e saldos (B-044). */
+import {
+  hojeEmSaoPaulo,
+  type RelatorioCategoriaOrcamento,
+  type RelatorioEvolucao,
+  type RelatorioSaldos,
+} from "@famfinance/core";
+import { useState, type ReactNode } from "react";
 
 import { useConsulta, useOnline } from "../../api";
 import { Aviso, Carregando } from "../../componentes/Estados";
 import { SeletorDeMes } from "../../componentes/SeletorDeMes";
 
 import { GraficoCategorias } from "./GraficoCategorias";
+import { GraficoEvolucao } from "./GraficoEvolucao";
+import { GraficoSaldos } from "./GraficoSaldos";
 
-export function PaginaRelatorios() {
-  const online = useOnline();
-  const [mes, setMes] = useState(() => hojeEmSaoPaulo().slice(0, 7));
+const ABAS = [
+  { id: "categoria", nome: "Por categoria", porMes: true },
+  { id: "evolucao", nome: "Evolução 12 meses", porMes: true },
+  { id: "saldos", nome: "Saldos", porMes: false },
+] as const;
+type Aba = (typeof ABAS)[number]["id"];
+
+/** Estados comuns de uma consulta de relatório; `vazio` decide se há o que mostrar. */
+function Relatorio<T>({
+  url,
+  vazio,
+  filho,
+}: {
+  url: string;
+  vazio: (dados: T) => boolean;
+  filho: (dados: T) => ReactNode;
+}) {
   const [revisao, setRevisao] = useState(0);
-  const relatorio = useConsulta<RelatorioCategoriaOrcamento>(
-    `/api/v1/relatorios/categoria-orcamento?mes=${mes}`,
-    revisao,
-  );
+  const relatorio = useConsulta<T>(url, revisao);
   const negado = relatorio.estado === "falha" && relatorio.status === 403;
 
   return (
     <>
-      <h1 className="text-3xl">Relatórios</h1>
-      <SeletorDeMes mes={mes} aoMudar={setMes} />
-      {!online && <Aviso>Sem internet. Este relatório pode estar desatualizado.</Aviso>}
-
       {negado && <Aviso alerta>Esta área é só para adultos.</Aviso>}
       {relatorio.estado === "falha" && !negado && (
         <Aviso alerta>
@@ -35,11 +49,62 @@ export function PaginaRelatorios() {
       )}
       {relatorio.estado === "carregando" && <Carregando />}
       {relatorio.estado === "ok" &&
-        (relatorio.dados.itens.length === 0 ? (
+        (vazio(relatorio.dados) ? (
           <Aviso>Ainda não há dados neste período.</Aviso>
         ) : (
-          <GraficoCategorias itens={relatorio.dados.itens} />
+          filho(relatorio.dados)
         ))}
+    </>
+  );
+}
+
+export function PaginaRelatorios() {
+  const online = useOnline();
+  const [mes, setMes] = useState(() => hojeEmSaoPaulo().slice(0, 7));
+  const [aba, setAba] = useState<Aba>("categoria");
+
+  return (
+    <>
+      <h1 className="text-3xl">Relatórios</h1>
+      <nav aria-label="Tipo de relatório" className="mt-3 flex flex-wrap gap-2">
+        {ABAS.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            aria-pressed={aba === a.id}
+            className={aba === a.id ? "botao-primario" : "botao"}
+            onClick={() => setAba(a.id)}
+          >
+            {a.nome}
+          </button>
+        ))}
+      </nav>
+      {ABAS.find((a) => a.id === aba)?.porMes === true && (
+        <SeletorDeMes mes={mes} aoMudar={setMes} />
+      )}
+      {!online && <Aviso>Sem internet. Este relatório pode estar desatualizado.</Aviso>}
+
+      {aba === "categoria" && (
+        <Relatorio<RelatorioCategoriaOrcamento>
+          url={`/api/v1/relatorios/categoria-orcamento?mes=${mes}`}
+          vazio={(d) => d.itens.length === 0}
+          filho={(d) => <GraficoCategorias itens={d.itens} />}
+        />
+      )}
+      {aba === "evolucao" && (
+        <Relatorio<RelatorioEvolucao>
+          url={`/api/v1/relatorios/evolucao-12-meses?mes=${mes}`}
+          vazio={(d) => d.meses.length === 0}
+          filho={(d) => <GraficoEvolucao meses={d.meses} />}
+        />
+      )}
+      {aba === "saldos" && (
+        <Relatorio<RelatorioSaldos>
+          url="/api/v1/relatorios/saldos"
+          vazio={(d) => d.contas.length === 0}
+          filho={(d) => <GraficoSaldos relatorio={d} />}
+        />
+      )}
     </>
   );
 }

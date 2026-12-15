@@ -10,3 +10,8 @@ export function posicaoNaEscala(centavos: number, maximo: number): number {
   if (maximo <= 0) return 0;
   return Math.min(100, Math.round((centavos * 1000) / maximo) / 10);
 }
+
+/** Escala de valores que podem ser negativos (valor poupado, cartão): o maior em módulo. */
+export function maximoAbsoluto(valores: number[]): number {
+  return Math.max(0, ...valores.map(Math.abs));
+}
