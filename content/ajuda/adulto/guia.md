@@ -15,7 +15,7 @@ atualizado_em: 2026-12-14
 - Buscar lançamentos e anexar comprovantes.
 - Cuidar das contas, reservas e transferências.
 
-Envio de PDF de contas, importação de extratos, orçamento, metas e a maior parte dos relatórios ainda não estão no app. Por enquanto, em **Relatórios**, você vê as despesas por categoria contra o orçamento, a evolução de 12 meses e os saldos por conta.
+Envio de PDF de contas, importação de extratos, orçamento, metas e a maior parte dos relatórios ainda não estão no app. Por enquanto, em **Relatórios**, você vê as despesas por categoria contra o orçamento, a evolução de 12 meses, os saldos por conta e o fluxo projetado.
 
 ## Antes de começar
 Entre com a sua conta Google (veja [Primeiros passos](../comum/primeiros-passos.md)). No celular, use a barra de baixo; no computador, o menu lateral.
@@ -75,7 +75,9 @@ Só entram as despesas **já pagas** no mês. Categoria sem limite aparece só c
 
 **Saldos:** escolha a aba **Saldos**. Ela mostra o saldo de hoje de cada conta ativa, já com os ajustes de saldo das reservas, e o total. O cartão aparece negativo, com a palavra "negativo" ao lado do ícone. Contas arquivadas não entram, e o seletor de mês some, porque o saldo é sempre o de agora.
 
-Fluxo de caixa projetado e **Exportar** ainda não estão disponíveis.
+**Fluxo projetado:** escolha a aba **Fluxo projetado**. Ela mostra, para os próximos 6 meses a partir do mês atual, as receitas e despesas previstas, as parcelas e as recorrências que o app ainda não gerou (como o aluguel), e o saldo projetado de cada mês, que parte do saldo do mês anterior e, no primeiro, do saldo de hoje. Despesa atrasada entra no mês atual. Lançamento já pago e transferência entre suas contas não entram, e o mês que já tem a recorrência gerada conta uma vez só. Recorrência pausada ou encerrada não é projetada. Quando o saldo projetado fica abaixo de zero, o mês mostra o ícone e o texto **saldo negativo**. O seletor de mês some, porque o horizonte é sempre de 6 meses.
+
+**Exportar** ainda não está disponível.
 
 **Se algo der errado:** se aparecer "Sem internet. Este relatório pode estar desatualizado.", o que você vê é o último relatório aberto nesta visita. Se aparecer "Não conseguimos gerar o relatório.", toque em **Tentar de novo**.
 

@@ -1,8 +1,9 @@
-/** FFN-T08 — relatórios do mês: por categoria (B-043), evolução de 12 meses e saldos (B-044). */
+/** FFN-T08 — relatórios do mês: por categoria (B-043), evolução de 12 meses e saldos (B-044), fluxo projetado (B-045). */
 import {
   hojeEmSaoPaulo,
   type RelatorioCategoriaOrcamento,
   type RelatorioEvolucao,
+  type RelatorioFluxoProjetado,
   type RelatorioSaldos,
 } from "@famfinance/core";
 import { useState, type ReactNode } from "react";
@@ -13,12 +14,14 @@ import { SeletorDeMes } from "../../componentes/SeletorDeMes";
 
 import { GraficoCategorias } from "./GraficoCategorias";
 import { GraficoEvolucao } from "./GraficoEvolucao";
+import { GraficoFluxo } from "./GraficoFluxo";
 import { GraficoSaldos } from "./GraficoSaldos";
 
 const ABAS = [
   { id: "categoria", nome: "Por categoria", porMes: true },
   { id: "evolucao", nome: "Evolução 12 meses", porMes: true },
   { id: "saldos", nome: "Saldos", porMes: false },
+  { id: "fluxo", nome: "Fluxo projetado", porMes: false },
 ] as const;
 type Aba = (typeof ABAS)[number]["id"];
 
@@ -103,6 +106,13 @@ export function PaginaRelatorios() {
           url="/api/v1/relatorios/saldos"
           vazio={(d) => d.contas.length === 0}
           filho={(d) => <GraficoSaldos relatorio={d} />}
+        />
+      )}
+      {aba === "fluxo" && (
+        <Relatorio<RelatorioFluxoProjetado>
+          url="/api/v1/relatorios/fluxo-projetado"
+          vazio={(d) => d.meses.length === 0}
+          filho={(d) => <GraficoFluxo relatorio={d} />}
         />
       )}
     </>

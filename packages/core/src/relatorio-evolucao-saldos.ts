@@ -26,3 +26,16 @@ export function ultimosMeses(mesFinal: string, quantidade: number): string[] {
     return data.toISOString().slice(0, 7);
   });
 }
+
+/** Resposta de GET /api/v1/relatorios/fluxo-projetado (FFN-B-045): 6 meses a partir do atual. */
+export type RelatorioFluxoProjetado = {
+  /** Saldo das contas ativas hoje; o primeiro mês parte dele. */
+  saldoInicialCentavos: number;
+  /** Sempre 6; o saldo de cada mês parte do anterior e pode ser negativo. */
+  meses: {
+    mes: string;
+    receitasCentavos: number;
+    despesasCentavos: number;
+    saldoCentavos: number;
+  }[];
+};
