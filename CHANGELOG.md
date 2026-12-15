@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.31.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.30.0...v0.31.0) (2026-12-15)
+
+
+### Features
+
+* **relatorios:** evolucao de 12 meses e saldos por conta (FFN-B-044) ([aeadeb1](https://github.com/tobiasrocha/famfinance-pub/commit/aeadeb1ed6662252a7d715a571bbf12a73325201))
+* **relatorios:** rotas de evolucao de 12 meses e saldos por conta (FFN-B-044) ([1363519](https://github.com/tobiasrocha/famfinance-pub/commit/1363519c836f8a9de83ab10f7a69318045a47c0d))
+* **web:** abas de evolucao de 12 meses e saldos por conta nos relatorios (FFN-B-044) ([4c11062](https://github.com/tobiasrocha/famfinance-pub/commit/4c11062e7663e210c60b41e899dfdeeb3077b104))
+
 ## [0.30.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.29.1...v0.30.0) (2026-12-14)
 
 
