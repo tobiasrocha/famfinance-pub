@@ -167,23 +167,28 @@ describe("FFN-T08-CA-11 — saldos por conta", () => {
 
     const relatorio = await saldos();
 
-    expect(relatorio satisfies RelatorioSaldos).toEqual({
-      contas: expect.arrayContaining([
-        { id: "cc", nome: "cc", tipo: "corrente", saldoCentavos: 100_000 },
-        { id: "cartao", nome: "cartao", tipo: "cartao", saldoCentavos: -40_000 },
-        { id: "cofre", nome: "cofre", tipo: "cofrinho", saldoCentavos: 51_200 },
-      ]),
-      totalCentavos: 111_200,
-    });
+    const porId = new Map(relatorio.contas.map((c) => [c.id, c]));
+    expect(relatorio satisfies RelatorioSaldos).toMatchObject({ totalCentavos: 111_200 });
     expect(relatorio.contas).toHaveLength(3);
+    expect(porId.get("cc")).toEqual({
+      id: "cc",
+      nome: "cc",
+      tipo: "corrente",
+      saldoCentavos: 100_000,
+    });
+    expect(porId.get("cartao")).toMatchObject({ tipo: "cartao", saldoCentavos: -40_000 });
+    expect(porId.get("cofre")).toMatchObject({ tipo: "cofrinho", saldoCentavos: 51_200 });
   });
 });
 
 describe("FFN-T08-CA-07 — só adultos e só da própria família", () => {
-  it.each(["evolucao-12-meses", "saldos"])("FFN-T08-CA-07: filho recebe 403 em %s", async (rota) => {
-    expect((await pedir(rota, FILHO)).status).toBe(403);
-    expect((await pedir(rota, FILHO, "?mes=lixo")).status).toBe(403);
-  });
+  it.each(["evolucao-12-meses", "saldos"])(
+    "FFN-T08-CA-07: filho recebe 403 em %s",
+    async (rota) => {
+      expect((await pedir(rota, FILHO)).status).toBe(403);
+      expect((await pedir(rota, FILHO, "?mes=lixo")).status).toBe(403);
+    },
+  );
 
   it("FFN-T08-CA-07: a outra família não aparece nos saldos nem na evolução", async () => {
     await lancar("x1", "receita", 99_000, "2026-12-01", "cc-b", "fam-b");

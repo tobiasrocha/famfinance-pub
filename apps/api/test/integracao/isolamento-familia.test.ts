@@ -36,6 +36,8 @@ const ROTAS_COBERTAS = [
   "DELETE /api/v1/lancamentos/:id/pagamento",
   "GET /api/v1/painel",
   "GET /api/v1/relatorios/categoria-orcamento",
+  "GET /api/v1/relatorios/evolucao-12-meses",
+  "GET /api/v1/relatorios/saldos",
   "GET /api/v1/transferencias",
   "POST /api/v1/transferencias",
   "DELETE /api/v1/transferencias/:id",
@@ -403,6 +405,20 @@ describe("FFN-ADR-007 — isolamento entre famílias", () => {
 
     await semDadosDaFamiliaA(resposta.clone());
     expect(await resposta.json()).toEqual({ mes: "2026-12", itens: [] });
+  });
+
+  it("FFN-08: evolução e saldos de B não trazem os dados da família A", async () => {
+    const evolucao = await pedir(
+      ADULTO_B,
+      "GET",
+      "/api/v1/relatorios/evolucao-12-meses?mes=2026-12",
+    );
+    await semDadosDaFamiliaA(evolucao.clone());
+    const { meses } = (await evolucao.json()) as { meses: Record<string, number>[] };
+    expect(meses).toHaveLength(12);
+    expect(meses.every((m) => m.receitasCentavos === 0 && m.despesasCentavos === 0)).toBe(true);
+
+    await semDadosDaFamiliaA((await pedir(ADULTO_B, "GET", "/api/v1/relatorios/saldos")).clone());
   });
 
   it("FFN-08: adulto B não lança na conta nem na categoria da família A", async () => {
