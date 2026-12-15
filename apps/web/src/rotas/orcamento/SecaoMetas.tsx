@@ -18,6 +18,7 @@ interface Meta {
   saldoCentavos: number;
   progressoPercentual: number;
   atingida: boolean;
+  visivelFilhos: boolean;
 }
 
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -34,6 +35,21 @@ export function SecaoMetas() {
   const [criando, setCriando] = useState(false);
   const [mensagem, setMensagem] = useState("");
   const metas = useConsulta<{ metas: Meta[] }>("/api/v1/metas", revisao);
+
+  async function alterarVisibilidade(meta: Meta, visivelFilhos: boolean) {
+    const resposta = await fetch(`/api/v1/metas/${meta.id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ visivelFilhos }),
+    }).catch(() => undefined);
+    if (resposta?.ok) {
+      setRevisao((n) => n + 1);
+      anunciar(visivelFilhos ? "Meta visível aos filhos." : "Meta oculta dos filhos.");
+    } else if (resposta?.status === 404) {
+      setRevisao((n) => n + 1);
+      anunciar("Essa meta não existe mais. Confira a lista.");
+    } else anunciar("Não conseguimos salvar. Tente de novo.");
+  }
 
   const abrir = () => {
     if (online && metas.estado === "ok") setCriando(true);
@@ -118,6 +134,21 @@ export function SecaoMetas() {
                   style={{ width: `${meta.progressoPercentual}%` }}
                 />
               </div>
+              <label className="mt-2 flex min-h-11 items-center gap-2">
+                <input
+                  type="checkbox"
+                  className="size-5"
+                  checked={meta.visivelFilhos}
+                  disabled={!online}
+                  onChange={(e) => void alterarVisibilidade(meta, e.target.checked)}
+                />
+                Visível aos filhos
+              </label>
+              {meta.visivelFilhos && (
+                <p className="text-sm text-text-muted">
+                  <span aria-hidden="true">◉ </span>visível aos filhos
+                </p>
+              )}
               {meta.atingida && (
                 <p className="mt-1 font-medium text-success">
                   <span aria-hidden="true">✓ </span>meta atingida

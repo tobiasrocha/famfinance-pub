@@ -25,6 +25,7 @@ export function FormularioMeta(props: { aoFechar: () => void; aoSalvar: () => vo
   const [contaId, setContaId] = useState("");
   const [valor, setValor] = useState("");
   const [prazo, setPrazo] = useState("");
+  const [visivelFilhos, setVisivelFilhos] = useState(false);
   const [erros, setErros] = useState<Erros>({});
   const [enviando, setEnviando] = useState(false);
   const criar = useCriacaoSegura();
@@ -63,6 +64,7 @@ export function FormularioMeta(props: { aoFechar: () => void; aoSalvar: () => vo
       contaReservaId: conta,
       valorAlvoCentavos: centavos,
       ...(prazo !== "" && { prazo }),
+      visivelFilhos,
     });
     setEnviando(false);
     if (resposta === "conferir") setErros({ envio: CONFIRA_ANTES });
@@ -143,6 +145,15 @@ export function FormularioMeta(props: { aoFechar: () => void; aoSalvar: () => vo
               />
             )}
           </Campo>
+          <label className="mt-3 flex min-h-11 items-center gap-2">
+            <input
+              type="checkbox"
+              className="size-5"
+              checked={visivelFilhos}
+              onChange={(e) => setVisivelFilhos(e.target.checked)}
+            />
+            Visível aos filhos
+          </label>
           {erros.envio !== undefined && <Aviso alerta>{erros.envio}</Aviso>}
           <button type="submit" className="botao-primario mt-4 w-full" disabled={enviando}>
             Salvar
