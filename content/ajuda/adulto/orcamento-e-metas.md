@@ -3,8 +3,8 @@ titulo: Orçamento e metas
 papeis: [administrador, adulto]
 telas: [FFN-T06]
 processo: FFN-PR-05
-versao: 1.4
-atualizado_em: 2026-12-14
+versao: 1.5
+atualizado_em: 2026-12-15
 ---
 
 # Orçamento e metas
@@ -29,6 +29,13 @@ Os adultos recebem um aviso quando uma categoria chega a **80%** e outro quando 
 3. Toque em **Salvar**. Exemplos: reserva de emergência de 6 vezes as despesas do mês; viagem de R$ 8.000 até dez/27.
 
 A conta de reserva é uma conta de **investimento**, **cofrinho** ou **cofre em casa**, e precisa estar ativa. Sem internet, as metas só podem ser vistas.
+
+## Mostrar a meta aos filhos
+Cada meta tem a opção **Visível aos filhos**, desmarcada por padrão. Marque ao criar a meta ou, depois, na lista, na própria meta; desmarque para ocultar de novo. As metas visíveis mostram a marca "visível aos filhos".
+
+- O filho vê só o **nome** e o **progresso** da meta, nunca o saldo da conta nem o valor alvo.
+- A tela do filho ainda não está disponível: por enquanto a marca só deixa a meta pronta para ela.
+- Só adultos mudam essa opção, e a mudança fica no histórico de auditoria.
 
 ## O progresso da meta
 O progresso é o saldo da conta de reserva dividido pelo valor alvo. Exemplo: um cofrinho com R$ 2.000 e uma meta de R$ 8.000 mostra 25%. Quando você atualiza o saldo de um investimento, o progresso já considera o rendimento.
