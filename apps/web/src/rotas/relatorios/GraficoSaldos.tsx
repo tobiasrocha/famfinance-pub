@@ -10,7 +10,7 @@ const TIPO: Record<string, string> = {
   cofrinho: "Cofrinho",
   cofre_fisico: "Cofre físico",
 };
-const nomeDoTipo = (tipo: string) => TIPO[tipo] ?? tipo;
+export const nomeDoTipo = (tipo: string) => TIPO[tipo] ?? tipo;
 
 export function descricaoDosSaldos({ contas, totalCentavos }: RelatorioSaldos): string {
   return `${contas.length} ${contas.length === 1 ? "conta" : "contas"}; total ${formatarReais(totalCentavos)}`;
