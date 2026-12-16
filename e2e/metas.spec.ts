@@ -93,6 +93,9 @@ async function abrir(page: Page, metas: MetaApi[], statusDoPatch = 200, atrasoDo
     if (url.pathname === "/api/v1/contas") {
       return rota.fulfill({ json: { contas: CONTAS, valorPoupadoMesCentavos: 0 } });
     }
+    if (url.pathname === "/api/v1/meta-poupanca") {
+      return rota.fulfill({ json: { percentual: null } });
+    }
     if (url.pathname === "/api/v1/metas" && pedido.method() === "GET") {
       consultas.push(url.search);
       // Formato real: ativas por padrão e só as arquivadas com ?arquivadas=true.
@@ -260,6 +263,9 @@ test("FFN-T06-CA-03: erro ao carregar as metas permite tentar de novo", async ({
     const caminho = new URL(rota.request().url()).pathname;
     if (caminho === "/api/v1/eu") {
       return rota.fulfill({ json: { usuarioId: "u1", papel: "adulto", flags: [] } });
+    }
+    if (caminho === "/api/v1/meta-poupanca") {
+      return rota.fulfill({ json: { percentual: null } });
     }
     if (caminho === "/api/v1/metas") {
       return falhou ? rota.fulfill({ status: 500 }) : rota.fulfill({ json: { metas: [] } });

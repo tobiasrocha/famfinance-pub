@@ -3,8 +3,8 @@ titulo: Orçamento e metas
 papeis: [administrador, adulto]
 telas: [FFN-T06]
 processo: FFN-PR-05
-versao: 1.5
-atualizado_em: 2026-12-15
+versao: 1.6
+atualizado_em: 2026-12-16
 ---
 
 # Orçamento e metas
@@ -29,6 +29,15 @@ Os adultos recebem um aviso quando uma categoria chega a **80%** e outro quando 
 3. Toque em **Salvar**. Exemplos: reserva de emergência de 6 vezes as despesas do mês; viagem de R$ 8.000 até dez/27.
 
 A conta de reserva é uma conta de **investimento**, **cofrinho** ou **cofre em casa**, e precisa estar ativa. Sem internet, as metas só podem ser vistas.
+
+## Meta de poupança da família
+A meta de poupança diz quanto da receita de cada mês a família quer guardar.
+
+1. Em **Orçamento**, na seção **Metas**, preencha **Meta de poupança (% da receita)** com um número inteiro de 1 a 100.
+2. Toque em **Salvar** (ou aperte **Enter**). Só sair do campo não salva.
+3. Para tirar a meta, apague o campo e salve.
+
+A meta é uma só para a família e vale para todos os meses. Por enquanto ela fica apenas registrada: não há aviso quando a família poupa menos, e os filhos não a veem. Só adultos a mudam, cada mudança fica no histórico de auditoria e, sem internet, o campo fica desligado.
 
 ## Mostrar a meta aos filhos
 Cada meta tem a opção **Visível aos filhos**, desmarcada por padrão. Marque ao criar a meta ou, depois, na lista, na própria meta; desmarque para ocultar de novo. As metas visíveis mostram a marca "visível aos filhos".

@@ -60,7 +60,7 @@ async function linhasDeAuditoria() {
 
 async function inserirAdministrador(): Promise<void> {
   await db.batch([
-    db.prepare("INSERT INTO familias VALUES ('fam-1', 'Família Teste', '2026-01-01')"),
+    db.prepare("INSERT INTO familias (id, nome, criada_em) VALUES ('fam-1', 'Família Teste', '2026-01-01')"),
     db
       .prepare(
         "INSERT INTO usuarios VALUES ('u-admin', 'fam-1', 'Admin', ?1, 'administrador', 1, '2026-01-01')",

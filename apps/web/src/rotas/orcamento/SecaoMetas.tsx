@@ -7,6 +7,7 @@ import { Aviso, Carregando } from "../../componentes/Estados";
 import { useAtalho } from "../../navegacao";
 
 import { FormularioMeta } from "./FormularioMeta";
+import { MetaPoupanca } from "./MetaPoupanca";
 
 interface Meta {
   id: string;
@@ -132,6 +133,7 @@ export function SecaoMetas() {
       <p role="status" className={mensagem ? "mt-3 text-success" : "sr-only"}>
         {mensagem}
       </p>
+      <MetaPoupanca anunciar={anunciar} />
 
       {metas.estado === "carregando" && <Carregando />}
       {metas.estado === "falha" && (

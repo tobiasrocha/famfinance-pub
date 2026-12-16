@@ -50,7 +50,7 @@ beforeEach(async () => {
   await db.batch(
     [
       ...LIMPAR,
-      "INSERT INTO familias VALUES ('fam-a', 'Família A', '2026-01-01')",
+      "INSERT INTO familias (id, nome, criada_em) VALUES ('fam-a', 'Família A', '2026-01-01')",
       "INSERT INTO usuarios VALUES ('u1', 'fam-a', 'Ana', 'ana@example.com', 'adulto', 1, '2026-01-01')",
       "INSERT INTO contas VALUES ('c1', 'fam-a', 'Conta', 'corrente', NULL, NULL, -150, NULL, '2026-01-01')",
       // Mãe e filha: a restauração precisa respeitar a referência entre categorias.

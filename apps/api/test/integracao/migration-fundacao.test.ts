@@ -109,6 +109,20 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
     expect(linha).toMatchObject({ id: "fam_01", nome: "Família Exemplo" });
   }, 30_000);
 
+  it("familias: meta de poupança nasce nula e só aceita de 1 a 100 (FFN-T06-CA-14)", () => {
+    const definir = (valor: number) =>
+      executeSql(`UPDATE familias SET meta_poupanca_percentual=${valor} WHERE id='fam_01'`);
+    const ler = () => executeSql("SELECT meta_poupanca_percentual AS p FROM familias WHERE id='fam_01'");
+
+    expect(ler()).toEqual([{ p: null }]);
+    for (const valor of [1, 100]) {
+      definir(valor);
+      expect(ler()).toEqual([{ p: valor }]);
+    }
+    expect(() => definir(0)).toThrow();
+    expect(() => definir(101)).toThrow();
+  }, 90_000);
+
   it("usuarios: aceita papel válido e rejeita papel fora do CHECK (FFN-04)", () => {
     const colunasEsperadas = colunasSql(usuarios);
     executeSql(

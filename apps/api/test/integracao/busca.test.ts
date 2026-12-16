@@ -46,7 +46,7 @@ beforeAll(async () => {
     `INSERT INTO categorias VALUES ('${id}', 'fam-a', '${id}', ${pai}, 'despesa', NULL)`;
   await db.batch(
     [
-      "INSERT INTO familias VALUES ('fam-a', 'Família A', '2026-01-01')",
+      "INSERT INTO familias (id, nome, criada_em) VALUES ('fam-a', 'Família A', '2026-01-01')",
       `INSERT INTO usuarios VALUES ('u', 'fam-a', 'u', '${ADULTO}', 'adulto', 1, '2026-01-01')`,
       conta("c1"),
       conta("c2"),
