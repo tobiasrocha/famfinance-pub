@@ -514,6 +514,49 @@ test("FFN-T06-CA-21: arquivar tira a meta da lista e desarquivar na aba Arquivad
   ]);
 });
 
+test("FFN-T06-CA-21: arquivar no meio da lista leva o foco para a meta seguinte", async ({
+  page,
+}) => {
+  await abrir(page, [
+    meta("Viagem", 800_000, 200_000),
+    meta("Carro", 400_000, 100_000),
+    meta("Casa", 900_000, 100_000),
+  ]);
+  await item(page, "Carro").getByRole("button", { name: "Arquivar" }).click();
+  await expect(item(page, "Carro")).toHaveCount(0);
+  await expect(item(page, "Casa").getByRole("button", { name: "Arquivar" })).toBeFocused();
+});
+
+test("FFN-T06-CA-21: arquivar a última leva o foco para a anterior; lista vazia, para o título", async ({
+  page,
+}) => {
+  await abrir(page, [meta("Viagem", 800_000, 200_000), meta("Carro", 400_000, 100_000)]);
+  await item(page, "Carro").getByRole("button", { name: "Arquivar" }).click();
+  await expect(item(page, "Carro")).toHaveCount(0);
+  await expect(item(page, "Viagem").getByRole("button", { name: "Arquivar" })).toBeFocused();
+
+  await item(page, "Viagem").getByRole("button", { name: "Arquivar" }).click();
+  await expect(item(page, "Viagem")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 2, name: "Metas" })).toBeFocused();
+});
+
+test("FFN-T06-CA-21: desarquivar na aba Arquivadas leva o foco para a seguinte ou o título", async ({
+  page,
+}) => {
+  await abrir(page, [
+    meta("Velha", 400_000, 100_000, { arquivada: true }),
+    meta("Antiga", 400_000, 100_000, { arquivada: true }),
+  ]);
+  await page.getByRole("button", { name: "Arquivadas" }).click();
+  await item(page, "Velha").getByRole("button", { name: "Desarquivar" }).click();
+  await expect(item(page, "Velha")).toHaveCount(0);
+  await expect(item(page, "Antiga").getByRole("button", { name: "Desarquivar" })).toBeFocused();
+
+  await item(page, "Antiga").getByRole("button", { name: "Desarquivar" }).click();
+  await expect(page.getByText("Nenhuma meta arquivada.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Metas" })).toBeFocused();
+});
+
 test("FFN-T06-CA-22: a aba Arquivadas chama ?arquivadas=true e mostra progresso sem Editar", async ({
   page,
 }) => {

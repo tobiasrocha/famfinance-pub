@@ -1,6 +1,6 @@
 /** FFN-T06 — metas ligadas às reservas, com o progresso calculado pelo servidor (FFN-B-028); editar e arquivar (FFN-B-058). */
 import { formatarReais } from "@famfinance/core";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useConsulta, useOnline } from "../../api";
 import { Aviso, Carregando } from "../../componentes/Estados";
@@ -46,11 +46,25 @@ export function SecaoMetas() {
   const [aba, setAba] = useState<Aba>("ativas");
   const [emVoo, setEmVoo] = useState<ReadonlySet<string>>(new Set());
   const [mensagem, setMensagem] = useState("");
+  /** Meta que saiu da lista e quem recebe o foco quando o refetch a tirar da tela (WCAG 2.4.3). */
+  const focoApos = useRef<{ removida: string; destino: string | null }>(undefined);
   const arquivadas = aba === "arquivadas";
   const metas = useConsulta<{ metas: Meta[] }>(
     arquivadas ? "/api/v1/metas?arquivadas=true" : "/api/v1/metas",
     revisao,
   );
+
+  useEffect(() => {
+    const pendente = focoApos.current;
+    if (metas.estado !== "ok" || !pendente) return;
+    const lista = metas.dados.metas;
+    if (lista.some((m) => m.id === pendente.removida)) return;
+    focoApos.current = undefined;
+    const botao = pendente.destino
+      ? document.querySelector<HTMLElement>(`[data-acao-meta="${CSS.escape(pendente.destino)}"]`)
+      : document.getElementById("titulo-metas");
+    botao?.focus();
+  }, [metas]);
 
   /** Uma meta com pedido em voo fica travada: um segundo clique não manda outro PATCH. */
   async function alterar(meta: Meta, corpo: object, sucesso: string) {
@@ -69,6 +83,12 @@ export function SecaoMetas() {
     const falha = resposta && MENSAGENS_DE_FALHA[resposta.status];
     if (resposta?.ok) anunciar(sucesso);
     else anunciar(falha ?? "Não conseguimos salvar. Tente de novo.");
+    if (resposta?.ok && "arquivada" in corpo && metas.estado === "ok") {
+      const lista = metas.dados.metas;
+      const posicao = lista.findIndex((m) => m.id === meta.id);
+      const vizinha = lista[posicao + 1] ?? lista[posicao - 1];
+      focoApos.current = { removida: meta.id, destino: vizinha?.id ?? null };
+    }
     if (resposta?.ok || resposta?.status === 404) setRevisao((n) => n + 1);
   }
 
@@ -102,7 +122,7 @@ export function SecaoMetas() {
   return (
     <section aria-labelledby="titulo-metas" className="mt-6 min-w-0 tablet:mt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="titulo-metas" className="text-2xl">
+        <h2 id="titulo-metas" tabIndex={-1} className="text-2xl">
           Metas
         </h2>
         {/* Sempre no cabeçalho: com a primeira meta o botão do estado vazio sumiria e o diálogo
@@ -217,6 +237,7 @@ export function SecaoMetas() {
                 <button
                   type="button"
                   className="botao"
+                  data-acao-meta={meta.id}
                   aria-label={`${arquivadas ? "Desarquivar" : "Arquivar"} ${meta.nome}`}
                   disabled={travada(meta)}
                   onClick={() =>
