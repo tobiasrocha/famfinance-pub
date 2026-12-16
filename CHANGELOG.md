@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.36.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.35.1...v0.36.0) (2026-12-16)
+
+
+### Features
+
+* **metas:** meta de poupanca mensal da familia (FFN-B-048) ([2672abf](https://github.com/tobiasrocha/famfinance-pub/commit/2672abf5ebdf9e1443e80c6071199c56f7963101))
+* **metas:** meta de poupanca mensal da familia (FFN-B-048) ([f055327](https://github.com/tobiasrocha/famfinance-pub/commit/f05532763ae1cc85411f8711654534b43e1fa99e))
+
 ## [0.35.1](https://github.com/tobiasrocha/famfinance-pub/compare/v0.35.0...v0.35.1) (2026-12-16)
 
 
