@@ -9,6 +9,8 @@ export interface Meta {
   criadaEm: string;
   /** FFN-RF-023: o filho vê só nome e progresso das metas marcadas. */
   visivelFilhos: boolean;
+  /** FFN-RF-035: instante em que foi arquivada; `null` = meta ativa. */
+  arquivadaEm: string | null;
 }
 
 /** R$ 100 milhões: o mesmo teto do orçamento. */

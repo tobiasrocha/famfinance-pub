@@ -1,4 +1,4 @@
-/** GET/POST /api/v1/metas e PATCH /api/v1/metas/:id (FFN-RF-017, FFN-RF-023). */
+/** GET/POST /api/v1/metas e PATCH /api/v1/metas/:id (FFN-RF-017, FFN-RF-023, FFN-RF-035). */
 import { hojeEmSaoPaulo } from "@famfinance/core";
 import type { Context, Hono } from "hono";
 import { z } from "zod";
@@ -29,7 +29,22 @@ const nova = z.strictObject({
   visivelFilhos: z.boolean().optional(),
 });
 
-const alteracao = z.strictObject({ visivelFilhos: z.boolean() });
+const alteracao = z
+  .strictObject({
+    nome: z.string().trim().min(1).max(60),
+    valorAlvoCentavos: z.int().min(1).max(VALOR_ALVO_MAXIMO_CENTAVOS),
+    prazo: z
+      .string()
+      .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+      .nullable(),
+    contaReservaId: z.string().min(1),
+    visivelFilhos: z.boolean(),
+    arquivada: z.boolean(),
+  })
+  .partial()
+  .refine((corpo) => Object.keys(corpo).length > 0);
+
+const filtro = z.enum(["true", "false"]).optional();
 
 // O middleware de autenticação já exigiu o binding para resolver a identidade.
 const banco = (c: Context<AmbienteApp>) => c.env.DB as D1Database;
@@ -37,9 +52,14 @@ const banco = (c: Context<AmbienteApp>) => c.env.DB as D1Database;
 export function registrarRotasMetas(app: Hono<AmbienteApp>): void {
   app.get("/api/v1/metas", async (c) => {
     exigirAdulto(c.get("identidade"));
+    const arquivadas = filtro.safeParse(c.req.query("arquivadas"));
+    if (!arquivadas.success) return problema(400);
     return c.json({
-      metas: await listarMetas(c.get("identidade"), criarRepositorioMetas(banco(c)), (familiaId) =>
-        criarConsultaReservas(banco(c)).daFamilia(familiaId),
+      metas: await listarMetas(
+        c.get("identidade"),
+        criarRepositorioMetas(banco(c)),
+        (familiaId) => criarConsultaReservas(banco(c)).daFamilia(familiaId),
+        arquivadas.data === "true",
       ),
     });
   });
@@ -82,7 +102,14 @@ export function registrarRotasMetas(app: Hono<AmbienteApp>): void {
       alterarMeta,
     );
     return c.json(
-      await alterar(c.get("identidade"), c.req.param("id"), corpo, criarRepositorioMetas(banco(c))),
+      await alterar(
+        c.get("identidade"),
+        c.req.param("id"),
+        corpo,
+        criarRepositorioMetas(banco(c)),
+        (familiaId) => criarConsultaReservas(banco(c)).daFamilia(familiaId),
+        hojeEmSaoPaulo(),
+      ),
     );
   });
 }
