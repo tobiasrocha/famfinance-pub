@@ -43,14 +43,19 @@ export function GraficoEvolucao({ meses }: { meses: Mes[] }) {
                 </p>
                 <div
                   role="img"
-                  aria-label={`${nomeDoMes(m.mes)}, ${s.nome.toLowerCase()}: ${formatarReais(m[s.chave])}`}
+                  aria-label={`${nomeDoMes(m.mes)}, ${s.nome.toLowerCase()}: ${formatarReais(m[s.chave])}${m[s.chave] < 0 ? ", negativo" : ""}`}
                   className="mt-1 h-3 rounded-full bg-border/30"
                 >
                   <div
-                    className={`h-full rounded-full ${s.classe}`}
+                    className={`h-full rounded-full ${m[s.chave] < 0 ? "bg-error" : s.classe}`}
                     style={{ width: `${posicaoNaEscala(Math.abs(m[s.chave]), maximo)}%` }}
                   />
                 </div>
+                {m[s.chave] < 0 && (
+                  <p className="mt-1 font-medium text-error">
+                    <span aria-hidden="true">✕ </span>negativo
+                  </p>
+                )}
               </div>
             ))}
           </li>

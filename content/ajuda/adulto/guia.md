@@ -71,7 +71,7 @@ O rendimento não é receita e não entra no **valor poupado no mês**: só o sa
 
 Só entram as despesas **já pagas** no mês. Categoria sem limite aparece só com o gasto ("sem limite"). Categoria arquivada só aparece se teve gasto no mês.
 
-**Evolução 12 meses:** escolha a aba **Evolução 12 meses**. Ela mostra, mês a mês, as receitas pagas, as despesas pagas e o **valor poupado** (aportes menos resgates de reservas). O mês escolhido no seletor é o último da série. Mês sem movimento aparece com R$ 0,00, e o valor poupado fica negativo quando você resgata mais do que guarda.
+**Evolução 12 meses:** escolha a aba **Evolução 12 meses**. Ela mostra, mês a mês, as receitas pagas, as despesas pagas e o **valor poupado** (aportes menos resgates de reservas). O mês escolhido no seletor é o último da série. Mês sem movimento aparece com R$ 0,00, e o valor poupado fica negativo quando você resgata mais do que guarda. Nesse caso, a barra muda de cor e aparece a palavra "negativo" com o ícone.
 
 **Saldos:** escolha a aba **Saldos**. Ela mostra o saldo de hoje de cada conta ativa, já com os ajustes de saldo das reservas, e o total. O cartão aparece negativo, com a palavra "negativo" ao lado do ícone. Contas arquivadas não entram, e o seletor de mês some, porque o saldo é sempre o de agora.
 
