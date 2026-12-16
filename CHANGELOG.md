@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.35.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.34.0...v0.35.0) (2026-12-16)
+
+
+### Features
+
+* **api:** coluna arquivada_em em metas (FFN-B-058) ([1ec2a69](https://github.com/tobiasrocha/famfinance-pub/commit/1ec2a69f06c1fdc89a0c5aef6aa04438a251c0ab))
+* **api:** editar, trocar a conta e arquivar meta; filtro de arquivadas (FFN-B-058) ([bf23f76](https://github.com/tobiasrocha/famfinance-pub/commit/bf23f76924d93731956f5c8182149a07e965d334))
+* **metas:** editar e arquivar metas (FFN-B-058) ([fbc382a](https://github.com/tobiasrocha/famfinance-pub/commit/fbc382aef9b164a51eab6613f56cde8aebcd0f47))
+* **web:** editar, arquivar e filtrar metas arquivadas (FFN-B-058) ([41678b2](https://github.com/tobiasrocha/famfinance-pub/commit/41678b29c36b653a7d63694c666da29eee3a20c1))
+
+
+### Bug Fixes
+
+* **web:** foco apos arquivar ou desarquivar meta (FFN-B-058) ([7723c2f](https://github.com/tobiasrocha/famfinance-pub/commit/7723c2f7b6189e445e297b7c508453c6a7178167))
+
 ## [0.34.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.33.0...v0.34.0) (2026-12-16)
 
 
