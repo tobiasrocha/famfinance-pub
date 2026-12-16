@@ -37,6 +37,13 @@ Cada meta tem a opção **Visível aos filhos**, desmarcada por padrão. Marque 
 - A tela do filho ainda não está disponível: por enquanto a marca só deixa a meta pronta para ela.
 - Só adultos mudam essa opção, e a mudança fica no histórico de auditoria.
 
+## Editar, arquivar e desarquivar uma meta
+- Na lista, toque em **Editar** na meta para mudar o nome, o valor alvo, o prazo ou a **conta de reserva**. Para tirar o prazo, deixe o campo vazio. A conta nova precisa ser uma reserva ativa; o progresso passa a usar o saldo dela.
+- O prazo só é conferido quando você o muda: uma meta com prazo já vencido continua podendo ter nome e valor editados. Para mudar o prazo, escolha o mês atual ou um mês futuro.
+- Toque em **Arquivar** para tirar a meta da lista de ativas sem apagá-la. Ela some também da visão dos filhos.
+- Para ver as metas arquivadas, use o filtro **Arquivadas**, no alto da seção. Ali aparecem o progresso e o botão **Desarquivar**, que devolve a meta à lista e à visão dos filhos (se estiver marcada como visível). Uma meta arquivada não pode ser editada: desarquive primeiro.
+- Sem internet, editar e arquivar ficam desligados. Só adultos fazem essas mudanças, e cada uma fica no histórico de auditoria.
+
 ## O progresso da meta
 O progresso é o saldo da conta de reserva dividido pelo valor alvo. Exemplo: um cofrinho com R$ 2.000 e uma meta de R$ 8.000 mostra 25%. Quando você atualiza o saldo de um investimento, o progresso já considera o rendimento.
 

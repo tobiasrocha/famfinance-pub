@@ -202,7 +202,7 @@ beforeEach(async () => {
   await db
     .prepare(
       `INSERT INTO metas VALUES ('meta-a', 'fam-a', 'Nome A viagem', '${CONTA_A}', 800000, NULL,
-         '2026-12-07', 0)`,
+         '2026-12-07', 0, NULL)`,
     )
     .run();
   antes = await fotografiaDaFamiliaA();
@@ -238,6 +238,7 @@ describe("FFN-ADR-007 — isolamento entre famílias", () => {
     "/api/v1/transferencias?mes=2026-12",
     "/api/v1/orcamentos?mes=2026-12",
     "/api/v1/metas",
+    "/api/v1/metas?arquivadas=true",
   ])("FFN-08: GET %s da família B não traz nada da família A", async (caminho) => {
     await semDadosDaFamiliaA(await pedir(ADMIN_B, "GET", caminho));
   });
@@ -291,6 +292,16 @@ describe("FFN-ADR-007 — isolamento entre famílias", () => {
   it("FFN-T06-CA-16: adulto B não altera a visibilidade da meta da família A (404)", async () => {
     const resposta = await pedir(ADULTO_B, "PATCH", "/api/v1/metas/meta-a", {
       visivelFilhos: true,
+    });
+
+    expect(resposta.status).toBe(404);
+    expect(await fotografiaDaFamiliaA()).toEqual(antes);
+  });
+
+  it("FFN-T06-CA-23: adulto B não edita nem arquiva a meta da família A (404)", async () => {
+    const resposta = await pedir(ADULTO_B, "PATCH", "/api/v1/metas/meta-a", {
+      nome: "Invadida",
+      arquivada: true,
     });
 
     expect(resposta.status).toBe(404);

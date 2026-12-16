@@ -269,7 +269,10 @@ export const orcamentos = sqliteTable(
   ],
 );
 
-/** `migrations/0009_metas.sql` (FFN-RF-017) e `0010_metas_visivel_filhos.sql` (FFN-RF-023). */
+/**
+ * `migrations/0009_metas.sql` (FFN-RF-017), `0010_metas_visivel_filhos.sql` (FFN-RF-023) e
+ * `0011_metas_arquivada_em.sql` (FFN-RF-035).
+ */
 export const metas = sqliteTable(
   "metas",
   {
@@ -283,6 +286,7 @@ export const metas = sqliteTable(
     prazo: text("prazo"),
     criadaEm: text("criada_em").notNull(),
     visivelFilhos: integer("visivel_filhos", { mode: "boolean" }).notNull().default(false),
+    arquivadaEm: text("arquivada_em"),
   },
   (tabela) => [
     check("metas_valor_alvo_check", sql`${tabela.valorAlvoCentavos} > 0`),

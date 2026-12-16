@@ -60,6 +60,7 @@ export async function criarMeta(
     prazo: entrada.prazo ?? null,
     criadaEm: new Date().toISOString(),
     visivelFilhos: entrada.visivelFilhos ?? false,
+    arquivadaEm: null,
   };
   const inserida = await repositorio.criar(familiaId, meta);
   // Id que outro envio gravou no meio, ou que é de outra família: o cliente confere e tenta de novo.

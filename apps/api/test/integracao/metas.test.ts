@@ -30,6 +30,7 @@ interface MetaListada {
   progressoPercentual: number;
   atingida: boolean;
   visivelFilhos: boolean;
+  arquivada: boolean;
 }
 
 async function pedir(
@@ -39,7 +40,8 @@ async function pedir(
     chave,
     como = ADULTO,
     id,
-  }: { corpo?: unknown; chave?: string; como?: string; id?: string } = {},
+    consulta = "",
+  }: { corpo?: unknown; chave?: string; como?: string; id?: string; consulta?: string } = {},
 ): Promise<Response> {
   const headers: Record<string, string> = {};
   const init: RequestInit = { method: metodo, headers };
@@ -48,7 +50,7 @@ async function pedir(
     headers["content-type"] = "application/json";
     init.body = JSON.stringify(corpo);
   }
-  return criarApp().request(id ? `/api/v1/metas/${id}` : "/api/v1/metas", init, {
+  return criarApp().request((id ? `/api/v1/metas/${id}` : "/api/v1/metas") + consulta, init, {
     ENVIRONMENT: "development",
     DEV_FAKE_USER_EMAIL: como,
     DB: db,
@@ -132,6 +134,7 @@ describe("FFN-T06-CA-03 — meta ligada a uma reserva", () => {
         progressoPercentual: 25,
         atingida: false,
         visivelFilhos: false,
+        arquivada: false,
       },
     ]);
   });
@@ -332,7 +335,7 @@ describe("Intercalação 1 — o mesmo POST repetido", () => {
   it("FFN-T06-CA-03: o id já usado por outra família dá 409 e nada vaza", async () => {
     await db
       .prepare(
-        `INSERT INTO metas VALUES ('${CHAVE}', 'fam-b', 'Alheia', 'alheia', 100, NULL, '2026-01-01', 0)`,
+        `INSERT INTO metas VALUES ('${CHAVE}', 'fam-b', 'Alheia', 'alheia', 100, NULL, '2026-01-01', 0, NULL)`,
       )
       .run();
 
@@ -405,7 +408,7 @@ describe("FFN-T06-CA-16 — o adulto liga e desliga a visibilidade", () => {
   it("FFN-T06-CA-16: meta inexistente ou de outra família dá 404 e nada muda", async () => {
     await db
       .prepare(
-        `INSERT INTO metas VALUES ('alheia-meta', 'fam-b', 'Alheia', 'alheia', 100, NULL, '2026-01-01', 0)`,
+        `INSERT INTO metas VALUES ('alheia-meta', 'fam-b', 'Alheia', 'alheia', 100, NULL, '2026-01-01', 0, NULL)`,
       )
       .run();
 
@@ -419,15 +422,10 @@ describe("FFN-T06-CA-16 — o adulto liga e desliga a visibilidade", () => {
     expect(linha?.v).toBe(0);
   });
 
-  it("FFN-T06-CA-16: campo extra, ausente ou não booleano dá 400", async () => {
+  it("FFN-T06-CA-16: campo desconhecido, corpo vazio ou não booleano dá 400", async () => {
     await criar(nova());
 
-    for (const corpo of [
-      { visivelFilhos: true, nome: "Outro" },
-      { nome: "Outro" },
-      {},
-      { visivelFilhos: 1 },
-    ]) {
+    for (const corpo of [{ lixo: true }, {}, { visivelFilhos: 1 }]) {
       expect((await alterar(corpo)).status).toBe(400);
     }
     expect(await auditorias()).toEqual([]);
@@ -443,5 +441,225 @@ describe("FFN-T06-CA-17 — o filho não altera a visibilidade", () => {
 
     expect([valido.status, invalido.status]).toEqual([403, 403]);
     expect(await listar()).toMatchObject([{ visivelFilhos: false }]);
+  });
+});
+
+const ultimaAuditoria = async () => (await auditorias()).at(-1);
+const marcarArquivada = (id = CHAVE) =>
+  db.prepare("UPDATE metas SET arquivada_em = '2026-12-10T00:00:00.000Z' WHERE id = ?").bind(id).run();
+
+describe("FFN-T06-CA-18 — editar nome, valor e prazo", () => {
+  it("FFN-T06-CA-18: PATCH devolve 200, recalcula o progresso e audita antes e depois", async () => {
+    await criar(nova());
+    const prazoNovo = `${ANO + 2}-06`;
+
+    const resposta = await alterar({
+      nome: "Viagem Europa",
+      valorAlvoCentavos: 1_000_000,
+      prazo: prazoNovo,
+    });
+
+    expect(resposta.status).toBe(200);
+    expect(await listar()).toMatchObject([
+      {
+        nome: "Viagem Europa",
+        valorAlvoCentavos: 1_000_000,
+        prazo: prazoNovo,
+        progressoPercentual: 20,
+      },
+    ]);
+    const registro = await ultimaAuditoria();
+    expect(JSON.parse(registro?.antes ?? "{}")).toMatchObject({ nome: "Viagem", prazo: PRAZO });
+    expect(JSON.parse(registro?.depois ?? "{}")).toMatchObject({ nome: "Viagem Europa" });
+  });
+});
+
+describe("FFN-T06-CA-19 — trocar a conta de reserva", () => {
+  beforeEach(async () => {
+    await db
+      .prepare(
+        "INSERT INTO contas VALUES ('cofrinho-b', 'fam-a', 'cofrinho-b', 'cofrinho', NULL, NULL, 400000, NULL, '2026-01-01')",
+      )
+      .run();
+  });
+
+  it("FFN-T06-CA-19: o progresso passa a usar o saldo do cofrinho B", async () => {
+    await criar(nova());
+
+    const resposta = await alterar({ contaReservaId: "cofrinho-b" });
+
+    expect(resposta.status).toBe(200);
+    expect(await listar()).toMatchObject([
+      { contaReservaId: "cofrinho-b", saldoCentavos: 400_000, progressoPercentual: 50 },
+    ]);
+  });
+
+  it("FFN-T06-CA-19: conta corrente e reserva arquivada dão 422; conta de outra família dá 404", async () => {
+    await criar(nova());
+
+    const respostas = await Promise.all(
+      ["corrente", "antigo", "alheia"].map((contaReservaId) => alterar({ contaReservaId })),
+    );
+
+    expect(respostas.map((r) => r.status)).toEqual([422, 422, 404]);
+    expect(await listar()).toMatchObject([{ contaReservaId: "cofrinho" }]);
+  });
+});
+
+describe("FFN-T06-CA-20 — prazo vencido só é recusado quando muda", () => {
+  const vencida = async () => {
+    await criar(nova());
+    await db.prepare("UPDATE metas SET prazo = '2020-01' WHERE id = ?").bind(CHAVE).run();
+  };
+
+  it("FFN-T06-CA-20: editar nome ou valor com o prazo vencido passa", async () => {
+    await vencida();
+
+    const nome = await alterar({ nome: "Novo" });
+    const valor = await alterar({ valorAlvoCentavos: 900_000, prazo: "2020-01" });
+
+    expect([nome.status, valor.status]).toEqual([200, 200]);
+  });
+
+  it("FFN-T06-CA-20: mudar o prazo para o passado dá 422 e null remove o prazo", async () => {
+    await vencida();
+
+    const passado = await alterar({ prazo: "2020-02" });
+    const remover = await alterar({ prazo: null });
+
+    expect([passado.status, remover.status]).toEqual([422, 200]);
+    expect(await listar()).toMatchObject([{ prazo: null }]);
+  });
+});
+
+describe("FFN-T06-CA-21 e CA-22 — arquivar, desarquivar e filtrar", () => {
+  it("FFN-T06-CA-21: arquivar tira da lista de ativas, não apaga e desarquivar devolve", async () => {
+    await criar(nova({ visivelFilhos: true }));
+
+    const arquivar = await alterar({ arquivada: true });
+
+    expect(arquivar.status).toBe(200);
+    expect(await listar()).toEqual([]);
+    expect(await total()).toBe(1);
+    const registro = await ultimaAuditoria();
+    expect(JSON.parse(registro?.antes ?? "{}")).toMatchObject({ arquivadaEm: null });
+    expect(JSON.parse(registro?.depois ?? "{}")).toMatchObject({
+      arquivadaEm: expect.any(String) as string,
+    });
+
+    expect((await alterar({ arquivada: false })).status).toBe(200);
+    expect(await listar()).toMatchObject([{ id: CHAVE, arquivada: false, progressoPercentual: 25 }]);
+  });
+
+  it("FFN-T06-CA-22: ?arquivadas=true traz só a arquivada, com o progresso", async () => {
+    await criar(nova());
+    await criar(nova({ nome: "Carro" }), "01JFFNMETA0000000000000002");
+    await marcarArquivada();
+
+    const resposta = await pedir("GET", { consulta: "?arquivadas=true" });
+    const { metas } = (await resposta.json()) as { metas: MetaListada[] };
+
+    expect(metas).toMatchObject([{ id: CHAVE, arquivada: true, progressoPercentual: 25 }]);
+    expect((await listar()).map((m) => m.nome)).toEqual(["Carro"]);
+  });
+
+  it("FFN-T06-CA-22: ?arquivadas=false equivale ao padrão e outro valor dá 400", async () => {
+    await criar(nova());
+
+    const falso = await pedir("GET", { consulta: "?arquivadas=false" });
+    const lixo = await pedir("GET", { consulta: "?arquivadas=talvez" });
+
+    expect(((await falso.json()) as { metas: unknown[] }).metas).toHaveLength(1);
+    expect(lixo.status).toBe(400);
+  });
+
+  it("FFN-T06-CA-23: filho recebe 403 em GET ?arquivadas, até com valor inválido", async () => {
+    await criar(nova());
+    await marcarArquivada();
+
+    const respostas = await Promise.all(
+      ["?arquivadas=true", "?arquivadas=foo"].map((consulta) =>
+        pedir("GET", { consulta, como: FILHO }),
+      ),
+    );
+
+    expect(respostas.map((r) => r.status)).toEqual([403, 403]);
+  });
+
+  it("FFN-T06-CA-22: meta arquivada de outra família não aparece em ?arquivadas=true", async () => {
+    await db
+      .prepare(
+        "INSERT INTO metas VALUES ('alheia-meta', 'fam-b', 'Alheia', 'alheia', 100, NULL, '2026-01-01', 0, '2026-02-01T00:00:00.000Z')",
+      )
+      .run();
+
+    const resposta = await pedir("GET", { consulta: "?arquivadas=true" });
+
+    expect(((await resposta.json()) as { metas: unknown[] }).metas).toEqual([]);
+  });
+});
+
+describe("FFN-T06-CA-23 — só adultos e só da própria família", () => {
+  it("FFN-T06-CA-23: filho recebe 403 com corpo válido ou inválido e a meta não muda", async () => {
+    await criar(nova());
+
+    const respostas = await Promise.all(
+      [{ nome: "Invadida" }, { lixo: true }].map((corpo) => alterar(corpo, CHAVE, FILHO)),
+    );
+
+    expect(respostas.map((r) => r.status)).toEqual([403, 403]);
+    expect(await listar()).toMatchObject([{ nome: "Viagem" }]);
+  });
+
+  it("FFN-T06-CA-23: meta de outra família dá 404 e nunca é alterada", async () => {
+    await db
+      .prepare(
+        "INSERT INTO metas VALUES ('alheia-meta', 'fam-b', 'Alheia', 'alheia', 100, NULL, '2026-01-01', 0, NULL)",
+      )
+      .run();
+
+    const resposta = await alterar({ nome: "Invadida", arquivada: true }, "alheia-meta");
+
+    expect(resposta.status).toBe(404);
+    const linha = await db
+      .prepare("SELECT nome, arquivada_em AS a FROM metas WHERE id = 'alheia-meta'")
+      .first<{ nome: string; a: string | null }>();
+    expect(linha).toEqual({ nome: "Alheia", a: null });
+  });
+});
+
+describe("FFN-T06-CA-24 — edição inválida não altera a meta", () => {
+  it("FFN-T06-CA-24: corpo vazio, nome, valor, prazo ou campo inválidos dão 400 e nada muda", async () => {
+    await criar(nova());
+
+    for (const corpo of [
+      {},
+      { nome: "" },
+      { nome: "   " },
+      { nome: "x".repeat(61) },
+      { valorAlvoCentavos: 0 },
+      { valorAlvoCentavos: 10_000_000_001 },
+      { valorAlvoCentavos: 1.5 },
+      { prazo: "2027-13" },
+      { prazo: "27-12" },
+      { arquivada: "sim" },
+      { contaReservaId: "" },
+      { lixo: true },
+    ]) {
+      expect((await alterar(corpo)).status).toBe(400);
+    }
+    expect(await listar()).toMatchObject([{ nome: "Viagem", valorAlvoCentavos: 800_000 }]);
+    expect(await auditorias()).toEqual([]);
+  });
+
+  it("FFN-T06-CA-24: repetir a mesma edição válida devolve o mesmo resultado sem nova auditoria", async () => {
+    await criar(nova());
+
+    const primeira = await alterar({ nome: "Outro", arquivada: true });
+    const segunda = await alterar({ nome: "Outro", arquivada: true });
+
+    expect([primeira.status, segunda.status]).toEqual([200, 200]);
+    expect(await auditorias()).toHaveLength(1);
+    expect(await total()).toBe(1);
   });
 });

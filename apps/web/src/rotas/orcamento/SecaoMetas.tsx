@@ -1,6 +1,6 @@
-/** FFN-T06 — metas ligadas às reservas, com o progresso calculado pelo servidor (FFN-B-028). */
+/** FFN-T06 — metas ligadas às reservas, com o progresso calculado pelo servidor (FFN-B-028); editar e arquivar (FFN-B-058). */
 import { formatarReais } from "@famfinance/core";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useConsulta, useOnline } from "../../api";
 import { Aviso, Carregando } from "../../componentes/Estados";
@@ -11,6 +11,7 @@ import { FormularioMeta } from "./FormularioMeta";
 interface Meta {
   id: string;
   nome: string;
+  contaReservaId: string;
   contaNome: string;
   contaArquivada: boolean;
   valorAlvoCentavos: number;
@@ -19,6 +20,7 @@ interface Meta {
   progressoPercentual: number;
   atingida: boolean;
   visivelFilhos: boolean;
+  arquivada: boolean;
 }
 
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -29,26 +31,65 @@ const textoDoPrazo = (prazo: string | null) => {
   return `até ${MESES[Number(mes) - 1] ?? mes}/${ano}`;
 };
 
+type Aba = "ativas" | "arquivadas";
+
+const MENSAGENS_DE_FALHA: Record<number, string> = {
+  403: "Você não tem permissão para alterar metas.",
+  404: "Essa meta não existe mais. Confira a lista.",
+};
+
 export function SecaoMetas() {
   const online = useOnline();
   const [revisao, setRevisao] = useState(0);
   const [criando, setCriando] = useState(false);
+  const [editando, setEditando] = useState<Meta>();
+  const [aba, setAba] = useState<Aba>("ativas");
+  const [emVoo, setEmVoo] = useState<ReadonlySet<string>>(new Set());
   const [mensagem, setMensagem] = useState("");
-  const metas = useConsulta<{ metas: Meta[] }>("/api/v1/metas", revisao);
+  /** Meta que saiu da lista e quem recebe o foco quando o refetch a tirar da tela (WCAG 2.4.3). */
+  const focoApos = useRef<{ removida: string; destino: string | null }>(undefined);
+  const arquivadas = aba === "arquivadas";
+  const metas = useConsulta<{ metas: Meta[] }>(
+    arquivadas ? "/api/v1/metas?arquivadas=true" : "/api/v1/metas",
+    revisao,
+  );
 
-  async function alterarVisibilidade(meta: Meta, visivelFilhos: boolean) {
+  useEffect(() => {
+    const pendente = focoApos.current;
+    if (metas.estado !== "ok" || !pendente) return;
+    const lista = metas.dados.metas;
+    if (lista.some((m) => m.id === pendente.removida)) return;
+    focoApos.current = undefined;
+    const botao = pendente.destino
+      ? document.querySelector<HTMLElement>(`[data-acao-meta="${CSS.escape(pendente.destino)}"]`)
+      : document.getElementById("titulo-metas");
+    botao?.focus();
+  }, [metas]);
+
+  /** Uma meta com pedido em voo fica travada: um segundo clique não manda outro PATCH. */
+  async function alterar(meta: Meta, corpo: object, sucesso: string) {
+    if (emVoo.has(meta.id)) return;
+    setEmVoo((atual) => new Set(atual).add(meta.id));
     const resposta = await fetch(`/api/v1/metas/${meta.id}`, {
       method: "PATCH",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ visivelFilhos }),
+      body: JSON.stringify(corpo),
     }).catch(() => undefined);
-    if (resposta?.ok) {
-      setRevisao((n) => n + 1);
-      anunciar(visivelFilhos ? "Meta visível aos filhos." : "Meta oculta dos filhos.");
-    } else if (resposta?.status === 404) {
-      setRevisao((n) => n + 1);
-      anunciar("Essa meta não existe mais. Confira a lista.");
-    } else anunciar("Não conseguimos salvar. Tente de novo.");
+    setEmVoo((atual) => {
+      const restante = new Set(atual);
+      restante.delete(meta.id);
+      return restante;
+    });
+    const falha = resposta && MENSAGENS_DE_FALHA[resposta.status];
+    if (resposta?.ok) anunciar(sucesso);
+    else anunciar(falha ?? "Não conseguimos salvar. Tente de novo.");
+    if (resposta?.ok && "arquivada" in corpo && metas.estado === "ok") {
+      const lista = metas.dados.metas;
+      const posicao = lista.findIndex((m) => m.id === meta.id);
+      const vizinha = lista[posicao + 1] ?? lista[posicao - 1];
+      focoApos.current = { removida: meta.id, destino: vizinha?.id ?? null };
+    }
+    if (resposta?.ok || resposta?.status === 404) setRevisao((n) => n + 1);
   }
 
   const abrir = () => {
@@ -61,6 +102,8 @@ export function SecaoMetas() {
     setMensagem("");
     setTimeout(() => setMensagem(texto), 50);
   };
+
+  const travada = (meta: Meta) => !online || emVoo.has(meta.id);
 
   // A página do orçamento já diz que a área é só para adultos.
   if (metas.estado === "falha" && metas.status === 403) return null;
@@ -79,7 +122,7 @@ export function SecaoMetas() {
   return (
     <section aria-labelledby="titulo-metas" className="mt-6 min-w-0 tablet:mt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="titulo-metas" className="text-2xl">
+        <h2 id="titulo-metas" tabIndex={-1} className="text-2xl">
           Metas
         </h2>
         {/* Sempre no cabeçalho: com a primeira meta o botão do estado vazio sumiria e o diálogo
@@ -99,7 +142,24 @@ export function SecaoMetas() {
           </button>
         </Aviso>
       )}
-      {metas.estado === "ok" && metas.dados.metas.length === 0 && (
+      <div role="group" aria-label="Filtro de metas" className="mt-3 flex flex-wrap gap-2">
+        {(["ativas", "arquivadas"] as const).map((valor) => (
+          <button
+            key={valor}
+            type="button"
+            className="botao aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary"
+            aria-pressed={aba === valor}
+            onClick={() => setAba(valor)}
+          >
+            {valor === "ativas" ? "Ativas" : "Arquivadas"}
+          </button>
+        ))}
+      </div>
+
+      {metas.estado === "ok" && metas.dados.metas.length === 0 && arquivadas && (
+        <Aviso>Nenhuma meta arquivada.</Aviso>
+      )}
+      {metas.estado === "ok" && metas.dados.metas.length === 0 && !arquivadas && (
         <Aviso>
           <p>Crie sua primeira meta</p>
           <p className="mt-1 text-text-muted">
@@ -134,19 +194,27 @@ export function SecaoMetas() {
                   style={{ width: `${meta.progressoPercentual}%` }}
                 />
               </div>
-              <label className="mt-2 flex min-h-11 items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="size-5"
-                  checked={meta.visivelFilhos}
-                  disabled={!online}
-                  onChange={(e) => void alterarVisibilidade(meta, e.target.checked)}
-                />
-                Visível aos filhos
-              </label>
-              {meta.visivelFilhos && (
-                <p className="text-sm text-text-muted">
-                  <span aria-hidden="true">◉ </span>visível aos filhos
+              {!arquivadas && (
+                <label className="mt-2 flex min-h-11 items-center gap-2">
+                  <input
+                    type="checkbox"
+                    className="size-5"
+                    checked={meta.visivelFilhos}
+                    disabled={travada(meta)}
+                    onChange={(e) =>
+                      void alterar(
+                        meta,
+                        { visivelFilhos: e.target.checked },
+                        e.target.checked ? "Meta visível aos filhos." : "Meta oculta dos filhos.",
+                      )
+                    }
+                  />
+                  Visível aos filhos
+                </label>
+              )}
+              {meta.visivelFilhos && !arquivadas && (
+                <p aria-hidden="true" className="text-sm text-text-muted">
+                  ◉ visível aos filhos
                 </p>
               )}
               {meta.atingida && (
@@ -154,11 +222,51 @@ export function SecaoMetas() {
                   <span aria-hidden="true">✓ </span>meta atingida
                 </p>
               )}
+              <div className="mt-2 flex flex-wrap gap-2">
+                {!arquivadas && (
+                  <button
+                    type="button"
+                    className="botao"
+                    aria-label={`Editar ${meta.nome}`}
+                    disabled={travada(meta)}
+                    onClick={() => setEditando(meta)}
+                  >
+                    Editar
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="botao"
+                  data-acao-meta={meta.id}
+                  aria-label={`${arquivadas ? "Desarquivar" : "Arquivar"} ${meta.nome}`}
+                  disabled={travada(meta)}
+                  onClick={() =>
+                    void alterar(
+                      meta,
+                      { arquivada: !arquivadas },
+                      arquivadas ? "Meta desarquivada." : "Meta arquivada.",
+                    )
+                  }
+                >
+                  {arquivadas ? "Desarquivar" : "Arquivar"}
+                </button>
+              </div>
             </li>
           ))}
         </ul>
       )}
 
+      {editando && (
+        <FormularioMeta
+          meta={editando}
+          aoFechar={() => setEditando(undefined)}
+          aoSalvar={() => {
+            setEditando(undefined);
+            setRevisao((n) => n + 1);
+            anunciar("Meta salva.");
+          }}
+        />
+      )}
       {criando && (
         <FormularioMeta
           aoFechar={() => setCriando(false)}

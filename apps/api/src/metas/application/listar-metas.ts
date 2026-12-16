@@ -16,15 +16,17 @@ export interface MetaComProgresso {
   progressoPercentual: number;
   atingida: boolean;
   visivelFilhos: boolean;
+  arquivada: boolean;
 }
 
 export async function listarMetas(
   identidade: Identidade,
   repositorio: RepositorioMetas,
   reservas: ReservasDaFamilia,
+  arquivadas: boolean,
 ): Promise<MetaComProgresso[]> {
   const { familiaId } = exigirAdulto(identidade);
-  const [metas, contas] = await Promise.all([repositorio.listar(familiaId), reservas(familiaId)]);
+  const [metas, contas] = await Promise.all([repositorio.listar(familiaId, arquivadas), reservas(familiaId)]);
   return metas.flatMap((meta) => {
     const conta = contas.get(meta.contaReservaId);
     if (!conta) return []; // a FK impede; só protege contra conta de outra família
@@ -38,6 +40,7 @@ export async function listarMetas(
         valorAlvoCentavos: meta.valorAlvoCentavos,
         prazo: meta.prazo,
         visivelFilhos: meta.visivelFilhos,
+        arquivada: meta.arquivadaEm !== null,
         saldoCentavos: conta.saldoCentavos,
         ...progressoDaMeta(conta.saldoCentavos, meta.valorAlvoCentavos),
       },

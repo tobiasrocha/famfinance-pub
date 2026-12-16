@@ -20,7 +20,7 @@ describe("FFN-T06-CA-03 — intercalação de dois POST com o mesmo id", () => {
     const repositorio: RepositorioMetas = {
       listar: () => Promise.resolve([]),
       buscar: () => Promise.resolve(gravada),
-      alterarVisibilidade: () => Promise.resolve(false),
+      atualizar: () => Promise.resolve(false),
       criar: (_f, meta) => {
         // O outro envio gravou no meio, com o mesmo instante.
         gravada = meta;
@@ -53,7 +53,7 @@ function repositorioEmMemoria(): RepositorioMetas & { metas: Map<string, Meta> }
       metas.set(meta.id, meta);
       return Promise.resolve(true);
     },
-    alterarVisibilidade: () => Promise.resolve(false),
+    atualizar: () => Promise.resolve(false),
   };
 }
 

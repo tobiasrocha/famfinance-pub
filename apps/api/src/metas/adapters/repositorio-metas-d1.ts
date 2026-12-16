@@ -1,5 +1,5 @@
 /** Adaptador D1/Drizzle das metas; sempre filtra por `familia_id`. */
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
 import { metas } from "../../../drizzle/schema";
@@ -9,7 +9,7 @@ export function criarRepositorioMetas(d1: D1Database): RepositorioMetas {
   const db = drizzle(d1);
 
   return {
-    async listar(familiaId) {
+    async listar(familiaId, arquivadas) {
       return db
         .select({
           id: metas.id,
@@ -19,9 +19,15 @@ export function criarRepositorioMetas(d1: D1Database): RepositorioMetas {
           prazo: metas.prazo,
           criadaEm: metas.criadaEm,
           visivelFilhos: metas.visivelFilhos,
+          arquivadaEm: metas.arquivadaEm,
         })
         .from(metas)
-        .where(eq(metas.familiaId, familiaId))
+        .where(
+          and(
+            eq(metas.familiaId, familiaId),
+            arquivadas ? isNotNull(metas.arquivadaEm) : isNull(metas.arquivadaEm),
+          ),
+        )
         .orderBy(sql`${metas.prazo} IS NULL`, asc(metas.prazo), asc(metas.criadaEm), asc(metas.id));
     },
 
@@ -35,6 +41,7 @@ export function criarRepositorioMetas(d1: D1Database): RepositorioMetas {
           prazo: metas.prazo,
           criadaEm: metas.criadaEm,
           visivelFilhos: metas.visivelFilhos,
+          arquivadaEm: metas.arquivadaEm,
         })
         .from(metas)
         .where(and(eq(metas.familiaId, familiaId), eq(metas.id, id)))
@@ -50,10 +57,10 @@ export function criarRepositorioMetas(d1: D1Database): RepositorioMetas {
       return resultado.meta.changes === 1;
     },
 
-    async alterarVisibilidade(familiaId, id, visivelFilhos) {
+    async atualizar(familiaId, id, campos) {
       const resultado = await db
         .update(metas)
-        .set({ visivelFilhos })
+        .set(campos)
         .where(and(eq(metas.familiaId, familiaId), eq(metas.id, id)))
         .run();
       return resultado.meta.changes === 1;
