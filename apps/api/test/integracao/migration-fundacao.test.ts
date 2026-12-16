@@ -196,9 +196,25 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
 
     const [linha] = executeSql("SELECT * FROM metas WHERE id='met_01'");
     expect(Object.keys(linha as object).sort()).toEqual(colunasEsperadas.sort());
-    expect(linha).toMatchObject({ conta_reserva_id: "cof_01", valor_alvo_centavos: 800000 });
+    expect(linha).toMatchObject({
+      conta_reserva_id: "cof_01",
+      valor_alvo_centavos: 800000,
+      visivel_filhos: 0,
+    });
     expect(() =>
-      executeSql("INSERT INTO metas VALUES ('met_02','fam_01','X','cof_01',0,NULL,'2026-12-07')"),
+      executeSql("INSERT INTO metas VALUES ('met_02','fam_01','X','cof_01',0,NULL,'2026-12-07',0)"),
+    ).toThrow();
+  }, 30_000);
+
+  it("metas: visivel_filhos aceita 0 e 1 e recusa outro valor (FFN-T06-CA-15)", () => {
+    executeSql(
+      "INSERT INTO metas VALUES ('met_03','fam_01','Y','cof_01',100,NULL,'2026-12-07',1)",
+    );
+    expect(executeSql("SELECT visivel_filhos FROM metas WHERE id='met_03'")).toEqual([
+      { visivel_filhos: 1 },
+    ]);
+    expect(() =>
+      executeSql("INSERT INTO metas VALUES ('met_04','fam_01','Z','cof_01',100,NULL,'2026-12-07',2)"),
     ).toThrow();
   }, 30_000);
 });

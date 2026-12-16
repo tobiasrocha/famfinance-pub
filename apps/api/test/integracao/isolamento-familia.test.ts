@@ -57,6 +57,7 @@ const ROTAS_COBERTAS = [
   "POST /api/v1/orcamentos/copia",
   "GET /api/v1/metas",
   "POST /api/v1/metas",
+  "PATCH /api/v1/metas/:id",
 ];
 
 const CONTA_A = "01JFFNC0NTAA00000000000001";
@@ -201,7 +202,7 @@ beforeEach(async () => {
   await db
     .prepare(
       `INSERT INTO metas VALUES ('meta-a', 'fam-a', 'Nome A viagem', '${CONTA_A}', 800000, NULL,
-         '2026-12-07')`,
+         '2026-12-07', 0)`,
     )
     .run();
   antes = await fotografiaDaFamiliaA();
@@ -284,6 +285,15 @@ describe("FFN-ADR-007 — isolamento entre famílias", () => {
 
     expect(definir.status).toBe(404);
     expect(await copiar.json()).toEqual({ copiados: 0 });
+    expect(await fotografiaDaFamiliaA()).toEqual(antes);
+  });
+
+  it("FFN-T06-CA-16: adulto B não altera a visibilidade da meta da família A (404)", async () => {
+    const resposta = await pedir(ADULTO_B, "PATCH", "/api/v1/metas/meta-a", {
+      visivelFilhos: true,
+    });
+
+    expect(resposta.status).toBe(404);
     expect(await fotografiaDaFamiliaA()).toEqual(antes);
   });
 

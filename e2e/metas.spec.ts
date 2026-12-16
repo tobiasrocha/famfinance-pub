@@ -1,4 +1,4 @@
-/** FFN-T06-CA-03 / CA-09 / CA-10 / CA-12 / CA-13 — metas na tela de orçamento (FFN-B-028). */
+/** FFN-T06-CA-03 / CA-09 / CA-10 / CA-12 / CA-13 / CA-15 / CA-16 — metas na tela de orçamento (FFN-B-028). */
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -30,6 +30,7 @@ interface MetaApi {
   saldoCentavos: number;
   progressoPercentual: number;
   atingida: boolean;
+  visivelFilhos: boolean;
 }
 
 const meta = (
@@ -48,13 +49,16 @@ const meta = (
   saldoCentavos: saldo,
   progressoPercentual: Math.min(100, Math.floor((saldo * 100) / alvo)),
   atingida: saldo >= alvo,
+  visivelFilhos: false,
   ...extra,
 });
 
 type Pedido = { chave: string | undefined; corpo: Record<string, unknown> };
+type Alteracao = { id: string; corpo: { visivelFilhos: boolean } };
 
-async function abrir(page: Page, metas: MetaApi[]) {
+async function abrir(page: Page, metas: MetaApi[], statusDoPatch = 200) {
   const enviados: Pedido[] = [];
+  const alteracoes: Alteracao[] = [];
   await page.clock.setFixedTime(new Date("2026-12-08T15:00:00Z"));
   await page.route("**/api/v1/**", async (rota) => {
     const pedido = rota.request();
@@ -79,15 +83,25 @@ async function abrir(page: Page, metas: MetaApi[]) {
       metas.push(
         meta(String(corpo["nome"]), Number(corpo["valorAlvoCentavos"]), 200_000, {
           prazo: (corpo["prazo"] as string | undefined) ?? null,
+          visivelFilhos: corpo["visivelFilhos"] === true,
         }),
       );
       return rota.fulfill({ status: 201, json: metas.at(-1) });
+    }
+    const alvo = /^\/api\/v1\/metas\/([^/]+)$/.exec(url.pathname);
+    if (alvo && pedido.method() === "PATCH") {
+      const corpo = pedido.postDataJSON() as { visivelFilhos: boolean };
+      alteracoes.push({ id: alvo[1] ?? "", corpo });
+      if (statusDoPatch !== 200) return rota.fulfill({ status: statusDoPatch });
+      const existente = metas.find((m) => m.id === alvo[1]);
+      if (existente) existente.visivelFilhos = corpo.visivelFilhos;
+      return rota.fulfill({ json: existente });
     }
     return rota.fulfill({ status: 404 });
   });
   await page.goto("/orcamento");
   await expect(page.getByRole("heading", { level: 2, name: "Metas" })).toBeVisible();
-  return { enviados };
+  return { enviados, alteracoes };
 }
 
 async function semViolacoesSerias(page: Page) {
@@ -130,6 +144,7 @@ test("FFN-T06-CA-03: criar a meta ligada ao cofrinho mostra 25%", async ({ page 
     contaReservaId: "cofre",
     valorAlvoCentavos: 800_000,
     prazo: "2027-12",
+    visivelFilhos: false,
   });
   await semViolacoesSerias(page);
 });
@@ -264,4 +279,59 @@ test("FFN-T06-CA-03: as metas cabem em 320 px", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
+});
+
+test("FFN-T06-CA-15: criar com 'Visível aos filhos' marcada mostra a marca na lista", async ({
+  page,
+}) => {
+  const { enviados } = await abrir(page, []);
+  await page.getByRole("button", { name: "Nova meta" }).first().click();
+  // Desmarcada por padrão.
+  await expect(page.getByLabel("Visível aos filhos")).not.toBeChecked();
+  await page.getByLabel("Nome").fill("Bicicleta");
+  await page.getByLabel("Valor alvo (R$)").fill("1000");
+  await page.getByLabel("Visível aos filhos").check();
+  await semViolacoesSerias(page);
+  await page.getByRole("button", { name: "Salvar" }).click();
+
+  await expect(page.getByText("Meta criada.")).toBeVisible();
+  expect(enviados[0]?.corpo).toMatchObject({ nome: "Bicicleta", visivelFilhos: true });
+  await expect(item(page, "Bicicleta")).toContainText("visível aos filhos");
+  await expect(item(page, "Bicicleta").getByLabel("Visível aos filhos")).toBeChecked();
+});
+
+test("FFN-T06-CA-16: o adulto liga e desliga a visibilidade na lista", async ({ page }) => {
+  const { alteracoes } = await abrir(page, [meta("Viagem", 800_000, 200_000)]);
+  const caixa = item(page, "Viagem").getByLabel("Visível aos filhos");
+  await expect(caixa).not.toBeChecked();
+  await expect(item(page, "Viagem")).not.toContainText("visível aos filhos");
+
+  await caixa.click();
+  await expect(page.getByText("Meta visível aos filhos.")).toBeVisible();
+  await expect(item(page, "Viagem")).toContainText("visível aos filhos");
+  await expect(caixa).toBeChecked();
+  await semViolacoesSerias(page);
+
+  await caixa.click();
+  await expect(page.getByText("Meta oculta dos filhos.")).toBeVisible();
+  await expect(item(page, "Viagem")).not.toContainText("visível aos filhos");
+  expect(alteracoes).toEqual([
+    { id: "Viagem", corpo: { visivelFilhos: true } },
+    { id: "Viagem", corpo: { visivelFilhos: false } },
+  ]);
+});
+
+test("FFN-T06-CA-16: meta que sumiu (404) avisa sem mudar a marca", async ({
+  page,
+}) => {
+  await abrir(page, [meta("Viagem", 800_000, 200_000)], 404);
+  await item(page, "Viagem").getByLabel("Visível aos filhos").click();
+  await expect(page.getByText("Essa meta não existe mais. Confira a lista.")).toBeVisible();
+  await expect(item(page, "Viagem")).not.toContainText("visível aos filhos");
+});
+
+test("FFN-T06-CA-16: sem internet a visibilidade não muda", async ({ page, context }) => {
+  await abrir(page, [meta("Viagem", 800_000, 200_000)]);
+  await context.setOffline(true);
+  await expect(item(page, "Viagem").getByLabel("Visível aos filhos")).toBeDisabled();
 });

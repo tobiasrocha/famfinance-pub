@@ -1,4 +1,4 @@
-/** FFN-T06-CA-03 e CA-09 a CA-13 — metas ligadas a contas de reserva (B-028.3). */
+/** FFN-T06-CA-03, CA-09 a CA-13 e CA-15 a CA-17 — metas ligadas a contas de reserva (B-028.3). */
 import type { D1Database } from "@cloudflare/workers-types";
 import { hojeEmSaoPaulo } from "@famfinance/core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -29,11 +29,17 @@ interface MetaListada {
   saldoCentavos: number;
   progressoPercentual: number;
   atingida: boolean;
+  visivelFilhos: boolean;
 }
 
 async function pedir(
-  metodo: "GET" | "POST",
-  { corpo, chave, como = ADULTO }: { corpo?: unknown; chave?: string; como?: string } = {},
+  metodo: "GET" | "POST" | "PATCH",
+  {
+    corpo,
+    chave,
+    como = ADULTO,
+    id,
+  }: { corpo?: unknown; chave?: string; como?: string; id?: string } = {},
 ): Promise<Response> {
   const headers: Record<string, string> = {};
   const init: RequestInit = { method: metodo, headers };
@@ -42,7 +48,7 @@ async function pedir(
     headers["content-type"] = "application/json";
     init.body = JSON.stringify(corpo);
   }
-  return criarApp().request("/api/v1/metas", init, {
+  return criarApp().request(id ? `/api/v1/metas/${id}` : "/api/v1/metas", init, {
     ENVIRONMENT: "development",
     DEV_FAKE_USER_EMAIL: como,
     DB: db,
@@ -125,6 +131,7 @@ describe("FFN-T06-CA-03 — meta ligada a uma reserva", () => {
         saldoCentavos: 200_000,
         progressoPercentual: 25,
         atingida: false,
+        visivelFilhos: false,
       },
     ]);
   });
@@ -325,7 +332,7 @@ describe("Intercalação 1 — o mesmo POST repetido", () => {
   it("FFN-T06-CA-03: o id já usado por outra família dá 409 e nada vaza", async () => {
     await db
       .prepare(
-        `INSERT INTO metas VALUES ('${CHAVE}', 'fam-b', 'Alheia', 'alheia', 100, NULL, '2026-01-01')`,
+        `INSERT INTO metas VALUES ('${CHAVE}', 'fam-b', 'Alheia', 'alheia', 100, NULL, '2026-01-01', 0)`,
       )
       .run();
 
@@ -333,5 +340,108 @@ describe("Intercalação 1 — o mesmo POST repetido", () => {
 
     expect(resposta.status).toBe(409);
     expect(await resposta.text()).not.toContain("Alheia");
+  });
+});
+
+const alterar = (corpo: unknown, id = CHAVE, como = ADULTO) => pedir("PATCH", { corpo, id, como });
+const auditorias = async () =>
+  (
+    await db
+      .prepare("SELECT acao, antes_json AS antes, depois_json AS depois FROM log_auditoria WHERE acao = 'alterar'")
+      .all<{ acao: string; antes: string; depois: string }>()
+  ).results;
+
+describe("FFN-T06-CA-15 — visível aos filhos na criação", () => {
+  it("FFN-T06-CA-15: sem a marca a meta nasce não visível; com a marca, visível", async () => {
+    const sem = await criar(nova());
+    const com = await criar(nova({ visivelFilhos: true }), "01JFFNMETA0000000000000002");
+
+    expect([sem.status, com.status]).toEqual([201, 201]);
+    expect(await sem.json()).toMatchObject({ visivelFilhos: false });
+    expect(await com.json()).toMatchObject({ visivelFilhos: true });
+    expect((await listar()).map((m) => [m.id, m.visivelFilhos]).sort()).toEqual([
+      [CHAVE, false],
+      ["01JFFNMETA0000000000000002", true],
+    ]);
+  });
+
+  it("FFN-T06-CA-15: visivelFilhos que não é booleano dá 400", async () => {
+    expect((await criar(nova({ visivelFilhos: "sim" }))).status).toBe(400);
+    expect(await total()).toBe(0);
+  });
+
+  it("FFN-T06-CA-15: repetir o POST com marca diferente dá 409 (intercalação com o PATCH)", async () => {
+    await criar(nova());
+    await alterar({ visivelFilhos: true });
+
+    expect((await criar(nova())).status).toBe(409);
+  });
+});
+
+describe("FFN-T06-CA-16 — o adulto liga e desliga a visibilidade", () => {
+  it("FFN-T06-CA-16: PATCH devolve 200, grava e audita antes e depois", async () => {
+    await criar(nova());
+
+    const resposta = await alterar({ visivelFilhos: true });
+
+    expect(resposta.status).toBe(200);
+    expect(await resposta.json()).toMatchObject({ id: CHAVE, visivelFilhos: true });
+    expect(await listar()).toMatchObject([{ id: CHAVE, visivelFilhos: true }]);
+    const [registro] = await auditorias();
+    expect(JSON.parse(registro?.antes ?? "{}")).toMatchObject({ visivelFilhos: false });
+    expect(JSON.parse(registro?.depois ?? "{}")).toMatchObject({ visivelFilhos: true });
+  });
+
+  it("FFN-T06-CA-16: repetir o mesmo valor dá 200 sem nova auditoria", async () => {
+    await criar(nova());
+    await alterar({ visivelFilhos: true });
+
+    const resposta = await alterar({ visivelFilhos: true });
+
+    expect(resposta.status).toBe(200);
+    expect(await auditorias()).toHaveLength(1);
+  });
+
+  it("FFN-T06-CA-16: meta inexistente ou de outra família dá 404 e nada muda", async () => {
+    await db
+      .prepare(
+        `INSERT INTO metas VALUES ('alheia-meta', 'fam-b', 'Alheia', 'alheia', 100, NULL, '2026-01-01', 0)`,
+      )
+      .run();
+
+    const outra = await alterar({ visivelFilhos: true }, "alheia-meta");
+    const inexistente = await alterar({ visivelFilhos: true }, "nao-existe");
+
+    expect([outra.status, inexistente.status]).toEqual([404, 404]);
+    const linha = await db
+      .prepare("SELECT visivel_filhos AS v FROM metas WHERE id = 'alheia-meta'")
+      .first<{ v: number }>();
+    expect(linha?.v).toBe(0);
+  });
+
+  it("FFN-T06-CA-16: campo extra, ausente ou não booleano dá 400", async () => {
+    await criar(nova());
+
+    for (const corpo of [
+      { visivelFilhos: true, nome: "Outro" },
+      { nome: "Outro" },
+      {},
+      { visivelFilhos: 1 },
+    ]) {
+      expect((await alterar(corpo)).status).toBe(400);
+    }
+    expect(await auditorias()).toEqual([]);
+  });
+});
+
+describe("FFN-T06-CA-17 — o filho não altera a visibilidade", () => {
+  it("FFN-T06-CA-17: filho recebe 403 no PATCH, até com corpo inválido, e nada muda", async () => {
+    await criar(nova());
+
+    const valido = await alterar({ visivelFilhos: true }, CHAVE, FILHO);
+    const invalido = await alterar({ lixo: true }, CHAVE, FILHO);
+
+    expect([valido.status, invalido.status]).toEqual([403, 403]);
+    expect(await listar()).toMatchObject([{ visivelFilhos: false }]);
   });
 });
