@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.35.1](https://github.com/tobiasrocha/famfinance-pub/compare/v0.35.0...v0.35.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **relatorios:** acessibilidade das abas e do exportar CSV (FFN-B-057) ([bf978a5](https://github.com/tobiasrocha/famfinance-pub/commit/bf978a577ea76ccae1157785e23a25b0eccf2d44))
+* **relatorios:** acessibilidade das abas e do exportar CSV (FFN-B-057) ([a651da9](https://github.com/tobiasrocha/famfinance-pub/commit/a651da9f74d009cb98eb00abbd1dfa01cde5143c))
+
 ## [0.35.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.34.0...v0.35.0) (2026-12-16)
 
 
