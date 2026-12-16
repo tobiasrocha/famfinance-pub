@@ -6,7 +6,7 @@ import {
   type RelatorioFluxoProjetado,
   type RelatorioSaldos,
 } from "@famfinance/core";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useConsulta, useOnline } from "../../api";
 import { Aviso, Carregando } from "../../componentes/Estados";
@@ -42,7 +42,11 @@ function Relatorio<T>({
   online,
   arquivo,
   tabela,
+  nome,
+  anunciar,
 }: {
+  nome: string;
+  anunciar: (texto: string) => void;
   url: string;
   vazio: (dados: T) => boolean;
   filho: (dados: T) => ReactNode;
@@ -54,14 +58,27 @@ function Relatorio<T>({
   const [revisao, setRevisao] = useState(0);
   const relatorio = useConsulta<T>(url, revisao);
   const negado = relatorio.estado === "falha" && relatorio.status === 403;
+  const secao = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    anunciar(relatorio.estado === "ok" ? `Relatório ${nome} carregado.` : "");
+  }, [relatorio.estado, url, nome, anunciar]);
 
   return (
-    <>
+    <section ref={secao} tabIndex={-1} aria-label={`Relatório ${nome}`}>
       {negado && <Aviso alerta>Esta área é só para adultos.</Aviso>}
       {relatorio.estado === "falha" && !negado && (
         <Aviso alerta>
           <p>Não conseguimos gerar o relatório.</p>
-          <button type="button" className="botao mt-2" onClick={() => setRevisao((n) => n + 1)}>
+          <button
+            type="button"
+            className="botao mt-2"
+            onClick={() => {
+              // O botão some ao recarregar: o foco fica no relatório.
+              secao.current?.focus();
+              setRevisao((n) => n + 1);
+            }}
+          >
             Tentar de novo
           </button>
         </Aviso>
@@ -76,14 +93,17 @@ function Relatorio<T>({
               type="button"
               className="botao mt-3"
               disabled={!online}
-              onClick={() => baixarCsv(arquivo, tabela(relatorio.dados))}
+              onClick={() => {
+                baixarCsv(arquivo, tabela(relatorio.dados));
+                anunciar("Arquivo CSV gerado.");
+              }}
             >
               Exportar CSV
             </button>
             {filho(relatorio.dados)}
           </>
         ))}
-    </>
+    </section>
   );
 }
 
@@ -92,6 +112,7 @@ export function PaginaRelatorios() {
   const [mes, setMes] = useState(() => hojeEmSaoPaulo().slice(0, 7));
   const [aba, setAba] = useState<Aba>("categoria");
   const hoje = hojeEmSaoPaulo().slice(0, 7);
+  const [anuncio, setAnuncio] = useState("");
 
   return (
     <>
@@ -113,9 +134,15 @@ export function PaginaRelatorios() {
         <SeletorDeMes mes={mes} aoMudar={setMes} />
       )}
       {!online && <Aviso>Sem internet. Este relatório pode estar desatualizado.</Aviso>}
+      {/* Sempre presente: leitor de tela ignora região viva recém-criada. */}
+      <p role="status" className="sr-only">
+        {anuncio}
+      </p>
 
       {aba === "categoria" && (
         <Relatorio<RelatorioCategoriaOrcamento>
+          nome="Por categoria"
+          anunciar={setAnuncio}
           url={`/api/v1/relatorios/categoria-orcamento?mes=${mes}`}
           vazio={(d) => d.itens.length === 0}
           filho={(d) => <GraficoCategorias itens={d.itens} />}
@@ -126,6 +153,8 @@ export function PaginaRelatorios() {
       )}
       {aba === "evolucao" && (
         <Relatorio<RelatorioEvolucao>
+          nome="Evolução 12 meses"
+          anunciar={setAnuncio}
           url={`/api/v1/relatorios/evolucao-12-meses?mes=${mes}`}
           vazio={(d) => d.meses.length === 0}
           filho={(d) => <GraficoEvolucao meses={d.meses} />}
@@ -136,6 +165,8 @@ export function PaginaRelatorios() {
       )}
       {aba === "saldos" && (
         <Relatorio<RelatorioSaldos>
+          nome="Saldos"
+          anunciar={setAnuncio}
           url="/api/v1/relatorios/saldos"
           vazio={(d) => d.contas.length === 0}
           filho={(d) => <GraficoSaldos relatorio={d} />}
@@ -146,6 +177,8 @@ export function PaginaRelatorios() {
       )}
       {aba === "fluxo" && (
         <Relatorio<RelatorioFluxoProjetado>
+          nome="Fluxo projetado"
+          anunciar={setAnuncio}
           url="/api/v1/relatorios/fluxo-projetado"
           vazio={(d) => d.meses.length === 0}
           filho={(d) => <GraficoFluxo relatorio={d} />}
