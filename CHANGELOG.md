@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.34.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.33.0...v0.34.0) (2026-12-16)
+
+
+### Features
+
+* **api:** meta visivel aos filhos e PATCH /api/v1/metas/:id (FFN-B-049) ([daf9377](https://github.com/tobiasrocha/famfinance-pub/commit/daf93779e3447ae3f46d921f97a2c325886a758d))
+* **metas:** marcar meta como visivel aos filhos (FFN-B-049) ([341c9bb](https://github.com/tobiasrocha/famfinance-pub/commit/341c9bb2cbfd6beca674ccee7c34ca9f3bfb6ba0))
+* **web:** marcar meta visivel aos filhos na criacao e na lista (FFN-B-049) ([70e0907](https://github.com/tobiasrocha/famfinance-pub/commit/70e09075380c76c960bacb413ea80d450b642323))
+
 ## [0.33.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.32.0...v0.33.0) (2026-12-15)
 
 
