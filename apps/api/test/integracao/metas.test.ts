@@ -332,7 +332,7 @@ describe("Intercalação 1 — o mesmo POST repetido", () => {
   it("FFN-T06-CA-03: o id já usado por outra família dá 409 e nada vaza", async () => {
     await db
       .prepare(
-        `INSERT INTO metas VALUES ('${CHAVE}', 'fam-b', 'Alheia', 'alheia', 100, NULL, '2026-01-01', 0)`,
+        `INSERT INTO metas VALUES ('${CHAVE}', 'fam-b', 'Alheia', 'alheia', 100, NULL, '2026-01-01', 0, NULL)`,
       )
       .run();
 
@@ -405,7 +405,7 @@ describe("FFN-T06-CA-16 — o adulto liga e desliga a visibilidade", () => {
   it("FFN-T06-CA-16: meta inexistente ou de outra família dá 404 e nada muda", async () => {
     await db
       .prepare(
-        `INSERT INTO metas VALUES ('alheia-meta', 'fam-b', 'Alheia', 'alheia', 100, NULL, '2026-01-01', 0)`,
+        `INSERT INTO metas VALUES ('alheia-meta', 'fam-b', 'Alheia', 'alheia', 100, NULL, '2026-01-01', 0, NULL)`,
       )
       .run();
 

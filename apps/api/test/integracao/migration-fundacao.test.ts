@@ -200,21 +200,29 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
       conta_reserva_id: "cof_01",
       valor_alvo_centavos: 800000,
       visivel_filhos: 0,
+      arquivada_em: null,
     });
     expect(() =>
-      executeSql("INSERT INTO metas VALUES ('met_02','fam_01','X','cof_01',0,NULL,'2026-12-07',0)"),
+      executeSql("INSERT INTO metas VALUES ('met_02','fam_01','X','cof_01',0,NULL,'2026-12-07',0,NULL)"),
     ).toThrow();
+  }, 30_000);
+
+  it("metas: arquivada_em nasce nula e aceita um instante ISO (FFN-T06-CA-21)", () => {
+    executeSql("UPDATE metas SET arquivada_em='2026-12-15T10:00:00.000Z' WHERE id='met_01'");
+    expect(executeSql("SELECT arquivada_em FROM metas WHERE id='met_01'")).toEqual([
+      { arquivada_em: "2026-12-15T10:00:00.000Z" },
+    ]);
   }, 30_000);
 
   it("metas: visivel_filhos aceita 0 e 1 e recusa outro valor (FFN-T06-CA-15)", () => {
     executeSql(
-      "INSERT INTO metas VALUES ('met_03','fam_01','Y','cof_01',100,NULL,'2026-12-07',1)",
+      "INSERT INTO metas VALUES ('met_03','fam_01','Y','cof_01',100,NULL,'2026-12-07',1,NULL)",
     );
     expect(executeSql("SELECT visivel_filhos FROM metas WHERE id='met_03'")).toEqual([
       { visivel_filhos: 1 },
     ]);
     expect(() =>
-      executeSql("INSERT INTO metas VALUES ('met_04','fam_01','Z','cof_01',100,NULL,'2026-12-07',2)"),
+      executeSql("INSERT INTO metas VALUES ('met_04','fam_01','Z','cof_01',100,NULL,'2026-12-07',2,NULL)"),
     ).toThrow();
   }, 30_000);
 });
