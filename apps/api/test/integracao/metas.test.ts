@@ -572,6 +572,31 @@ describe("FFN-T06-CA-21 e CA-22 — arquivar, desarquivar e filtrar", () => {
     expect(((await falso.json()) as { metas: unknown[] }).metas).toHaveLength(1);
     expect(lixo.status).toBe(400);
   });
+
+  it("FFN-T06-CA-23: filho recebe 403 em GET ?arquivadas, até com valor inválido", async () => {
+    await criar(nova());
+    await marcarArquivada();
+
+    const respostas = await Promise.all(
+      ["?arquivadas=true", "?arquivadas=foo"].map((consulta) =>
+        pedir("GET", { consulta, como: FILHO }),
+      ),
+    );
+
+    expect(respostas.map((r) => r.status)).toEqual([403, 403]);
+  });
+
+  it("FFN-T06-CA-22: meta arquivada de outra família não aparece em ?arquivadas=true", async () => {
+    await db
+      .prepare(
+        "INSERT INTO metas VALUES ('alheia-meta', 'fam-b', 'Alheia', 'alheia', 100, NULL, '2026-01-01', 0, '2026-02-01T00:00:00.000Z')",
+      )
+      .run();
+
+    const resposta = await pedir("GET", { consulta: "?arquivadas=true" });
+
+    expect(((await resposta.json()) as { metas: unknown[] }).metas).toEqual([]);
+  });
 });
 
 describe("FFN-T06-CA-23 — só adultos e só da própria família", () => {
