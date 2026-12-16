@@ -99,7 +99,7 @@ beforeEach(async () => {
       "DELETE FROM contas",
       "DELETE FROM usuarios",
       "DELETE FROM familias",
-      "INSERT INTO familias VALUES ('fam-a', 'Família A', '2026-01-01')",
+      "INSERT INTO familias (id, nome, criada_em) VALUES ('fam-a', 'Família A', '2026-01-01')",
       usuario("u-adulto", ADULTO, "adulto"),
       usuario("u-filho", FILHO, "filho"),
     ].map((sql) => db.prepare(sql)),

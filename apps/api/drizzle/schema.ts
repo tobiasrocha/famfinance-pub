@@ -23,6 +23,8 @@ export const familias = sqliteTable("familias", {
   id: text("id").primaryKey(),
   nome: text("nome").notNull(),
   criadaEm: text("criada_em").notNull(),
+  /** FFN-RF-023: % da receita do mês; nulo = sem meta. */
+  metaPoupancaPercentual: integer("meta_poupanca_percentual"),
 });
 
 export const usuarios = sqliteTable(

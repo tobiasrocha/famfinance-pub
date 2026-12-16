@@ -85,7 +85,7 @@ async function contar(tabela: "usuarios" | "familias"): Promise<number> {
 
 async function inserirMembro(email: string, papel: string, ativo = 1): Promise<void> {
   await db.batch([
-    db.prepare("INSERT OR IGNORE INTO familias VALUES ('fam-1', 'Família Teste', '2026-01-01')"),
+    db.prepare("INSERT OR IGNORE INTO familias (id, nome, criada_em) VALUES ('fam-1', 'Família Teste', '2026-01-01')"),
     db
       .prepare("INSERT INTO usuarios VALUES (?1, 'fam-1', 'Membro', ?2, ?3, ?4, '2026-01-01')")
       .bind(`id-${email}`, email, papel, ativo),

@@ -59,8 +59,8 @@ beforeEach(async () => {
     sql("DELETE FROM solicitacoes_acesso"),
     sql("DELETE FROM usuarios"),
     sql("DELETE FROM familias"),
-    sql("INSERT INTO familias VALUES ('fam-a', 'Família A', '2026-01-01')"),
-    sql("INSERT INTO familias VALUES ('fam-b', 'Família B', '2026-01-01')"),
+    sql("INSERT INTO familias (id, nome, criada_em) VALUES ('fam-a', 'Família A', '2026-01-01')"),
+    sql("INSERT INTO familias (id, nome, criada_em) VALUES ('fam-b', 'Família B', '2026-01-01')"),
     sql(
       `INSERT INTO usuarios VALUES ('u-admin', 'fam-a', 'Admin', '${ADMIN}', 'administrador', 1, '2026-01-01')`,
     ),

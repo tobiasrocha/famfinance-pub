@@ -41,6 +41,9 @@ async function abrir(
     }
     if (url.pathname === "/api/v1/categorias") return rota.fulfill({ json: CATEGORIAS });
     if (url.pathname === "/api/v1/metas") return rota.fulfill({ json: { metas: [] } });
+    if (url.pathname === "/api/v1/meta-poupanca") {
+      return rota.fulfill({ json: { percentual: null } });
+    }
     if (url.pathname === "/api/v1/orcamentos" && pedido.method() === "GET") {
       const mes = url.searchParams.get("mes") ?? "";
       const doMes = limites[mes] ?? {};
@@ -268,6 +271,9 @@ test("FFN-T06-CA-01: erro ao carregar permite tentar de novo", async ({ page }) 
     }
     if (caminho === "/api/v1/categorias") return rota.fulfill({ json: CATEGORIAS });
     if (caminho === "/api/v1/metas") return rota.fulfill({ json: { metas: [] } });
+    if (caminho === "/api/v1/meta-poupanca") {
+      return rota.fulfill({ json: { percentual: null } });
+    }
     return falhou
       ? rota.fulfill({ status: 500 })
       : rota.fulfill({ json: { mes: "2026-12", itens: [] } });

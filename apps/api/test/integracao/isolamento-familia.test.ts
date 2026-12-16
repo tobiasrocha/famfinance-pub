@@ -58,6 +58,8 @@ const ROTAS_COBERTAS = [
   "GET /api/v1/metas",
   "POST /api/v1/metas",
   "PATCH /api/v1/metas/:id",
+  "GET /api/v1/meta-poupanca",
+  "PUT /api/v1/meta-poupanca",
 ];
 
 const CONTA_A = "01JFFNC0NTAA00000000000001";
@@ -147,8 +149,8 @@ beforeEach(async () => {
       "DELETE FROM log_auditoria",
       "DELETE FROM usuarios",
       "DELETE FROM familias",
-      "INSERT INTO familias VALUES ('fam-a', 'Família A', '2026-01-01')",
-      "INSERT INTO familias VALUES ('fam-b', 'Família B', '2026-01-01')",
+      "INSERT INTO familias (id, nome, criada_em) VALUES ('fam-a', 'Família A', '2026-01-01')",
+      "INSERT INTO familias (id, nome, criada_em) VALUES ('fam-b', 'Família B', '2026-01-01')",
       usuario("u-a-admin", "fam-a", "Nome A", ADMIN_A, "administrador"),
       usuario("u-a-filho", "fam-a", "Nome A filho", "filho-a@example.com", "filho"),
       usuario("u-b-admin", "fam-b", "Nome B", ADMIN_B, "administrador"),
@@ -287,6 +289,17 @@ describe("FFN-ADR-007 — isolamento entre famílias", () => {
     expect(definir.status).toBe(404);
     expect(await copiar.json()).toEqual({ copiados: 0 });
     expect(await fotografiaDaFamiliaA()).toEqual(antes);
+  });
+
+  it("FFN-T06-CA-14: adulto B não vê nem altera a meta de poupança da família A", async () => {
+    await pedir(ADMIN_A, "PUT", "/api/v1/meta-poupanca", { percentual: 15 });
+
+    const ler = await pedir(ADULTO_B, "GET", "/api/v1/meta-poupanca");
+    expect(await ler.json()).toEqual({ percentual: null });
+    await pedir(ADULTO_B, "PUT", "/api/v1/meta-poupanca", { percentual: 40 });
+
+    const deA = await pedir(ADMIN_A, "GET", "/api/v1/meta-poupanca");
+    expect(await deA.json()).toEqual({ percentual: 15 });
   });
 
   it("FFN-T06-CA-16: adulto B não altera a visibilidade da meta da família A (404)", async () => {

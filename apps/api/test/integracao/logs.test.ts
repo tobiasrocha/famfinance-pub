@@ -40,7 +40,7 @@ beforeAll(async () => {
   ({ db, encerrar } = await criarD1DeTeste());
   await db.batch(
     [
-      "INSERT INTO familias VALUES ('fam-a', 'Família A', '2026-01-01')",
+      "INSERT INTO familias (id, nome, criada_em) VALUES ('fam-a', 'Família A', '2026-01-01')",
       `INSERT INTO usuarios VALUES ('u-admin', 'fam-a', 'Nome Admin', '${ADMIN}', 'administrador', 1, '2026-01-01')`,
     ].map((sql) => db.prepare(sql)),
   );

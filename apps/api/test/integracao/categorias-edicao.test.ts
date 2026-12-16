@@ -52,7 +52,7 @@ beforeEach(async () => {
       "DELETE FROM log_auditoria",
       "DELETE FROM usuarios",
       "DELETE FROM familias",
-      "INSERT INTO familias VALUES ('fam-a', 'Família A', '2026-01-01')",
+      "INSERT INTO familias (id, nome, criada_em) VALUES ('fam-a', 'Família A', '2026-01-01')",
       usuario("u-admin", ADMIN, "administrador"),
       usuario("u-adulto", ADULTO, "adulto"),
       categoria("moradia", "Moradia", "NULL"),
