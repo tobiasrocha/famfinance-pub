@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.37.1](https://github.com/tobiasrocha/famfinance-pub/compare/v0.37.0...v0.37.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **relatorios:** fluxo projetado sem historico antigo de recorrencias (FFN-B-059) ([4505243](https://github.com/tobiasrocha/famfinance-pub/commit/45052430dda6a7395177f109f7a2c96e55fb4325))
+* **relatorios:** fluxo projetado sem historico antigo de recorrencias (FFN-B-059) ([2dc7fb2](https://github.com/tobiasrocha/famfinance-pub/commit/2dc7fb25ce6bfe46109ba45081268a17ccad393a))
+
 ## [0.37.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.36.0...v0.37.0) (2026-12-17)
 
 
