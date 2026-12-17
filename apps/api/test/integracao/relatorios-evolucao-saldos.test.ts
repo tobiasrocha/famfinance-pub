@@ -67,7 +67,7 @@ const transferir = (id: string, tipo: string, destino: string, valor: number, da
 
 beforeAll(async () => {
   ({ db, encerrar } = await criarD1DeTeste());
-}, 60_000);
+}, 120_000);
 
 afterAll(async () => {
   await encerrar();

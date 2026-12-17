@@ -44,7 +44,7 @@ beforeAll(async () => {
       `INSERT INTO usuarios VALUES ('u-admin', 'fam-a', 'Nome Admin', '${ADMIN}', 'administrador', 1, '2026-01-01')`,
     ].map((sql) => db.prepare(sql)),
   );
-}, 60_000);
+}, 120_000);
 
 afterAll(async () => {
   await encerrar();

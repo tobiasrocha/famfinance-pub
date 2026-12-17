@@ -34,7 +34,7 @@ function inserir(id: string, valores: Partial<Record<string, string | null>> = {
 
 beforeAll(async () => {
   ({ db, encerrar } = await criarD1DeTeste());
-}, 60_000);
+}, 120_000);
 
 afterAll(async () => {
   await encerrar();

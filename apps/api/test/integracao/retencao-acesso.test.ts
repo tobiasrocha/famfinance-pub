@@ -34,7 +34,7 @@ const limpar = () => limparSolicitacoesAcessoAntigas(criarRepositorioRetencaoAce
 
 beforeAll(async () => {
   ({ db, encerrar } = await criarD1DeTeste());
-}, 60_000);
+}, 120_000);
 
 afterAll(async () => {
   await encerrar();

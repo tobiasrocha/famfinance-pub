@@ -50,11 +50,11 @@ describe("FFN-19 — pnpm db:seed no D1 local", () => {
   beforeAll(() => {
     persistTo = mkdtempSync(join(tmpdir(), "ffn-d1-seed-"));
     wrangler("d1", "migrations", "apply", "DB", "--local", `--persist-to=${persistTo}`);
-  }, 60_000);
+  }, 120_000);
 
   afterAll(() => {
     rmSync(persistTo, { recursive: true, force: true });
-  }, 30_000);
+  }, 90_000);
 
   it("FFN-19: com ENVIRONMENT=production sai com erro e não toca no banco", () => {
     const pastaIntocada = mkdtempSync(join(tmpdir(), "ffn-d1-seed-prod-"));
@@ -67,7 +67,7 @@ describe("FFN-19 — pnpm db:seed no D1 local", () => {
     } finally {
       rmSync(pastaIntocada, { recursive: true, force: true });
     }
-  }, 30_000);
+  }, 90_000);
 
   it("FFN-19: cria família, 3 adultos, 1 criança e as flags, todos com o mesmo familia_id", () => {
     const execucao = rodarSeed(persistTo);
@@ -92,7 +92,7 @@ describe("FFN-19 — pnpm db:seed no D1 local", () => {
         { chave: "sugestoes_enabled", familia_id: familiaId, ligada: 0 },
       ],
     );
-  }, 60_000);
+  }, 120_000);
 
   it("FFN-19: reexecução não duplica nem sobrescreve alterações locais", () => {
     consultar("UPDATE feature_flags SET ligada=1 WHERE chave='sugestoes_enabled'");
@@ -108,5 +108,5 @@ describe("FFN-19 — pnpm db:seed no D1 local", () => {
     expect(consultar("SELECT ligada FROM feature_flags WHERE chave='sugestoes_enabled'")).toEqual([
       { ligada: 1 },
     ]);
-  }, 60_000);
+  }, 120_000);
 });

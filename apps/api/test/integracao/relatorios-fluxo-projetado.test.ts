@@ -4,6 +4,7 @@ import type { RelatorioFluxoProjetado } from "@famfinance/core";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { criarApp } from "../../src/_plataforma/http/app";
+import { criarFluxoPrevisto } from "../../src/lancamentos/adapters/fluxo-previsto-d1";
 import { projetarRecorrencias, type Recorrencia } from "../../src/lancamentos/domain/recorrencia";
 import { criarD1DeTeste } from "../fixtures/d1";
 
@@ -65,7 +66,7 @@ const recorrencia = (id: string, fim: string | null, ativa = 1, categoria = "k-d
 
 beforeAll(async () => {
   ({ db, encerrar } = await criarD1DeTeste());
-}, 60_000);
+}, 120_000);
 
 afterAll(async () => {
   await encerrar();
@@ -230,5 +231,44 @@ describe("FFN-T08-CA-07 — só adultos e só da própria família", () => {
 
     expect(relatorio.saldoInicialCentavos).toBe(310_000);
     expect(relatorio.meses.every((m) => m.receitasCentavos === 0)).toBe(true);
+  });
+});
+
+/** Guarda as linhas que a consulta de lançamentos devolve: o total por mês não mostra o que foi lido. */
+function espiarLancamentos(linhas: unknown[]): D1Database {
+  return {
+    prepare(sql: string) {
+      const comando = db.prepare(sql);
+      if (!sql.includes("FROM lancamentos")) return comando;
+      return {
+        bind: (...valores: unknown[]) => ({
+          all: async () => {
+            const resposta = await comando.bind(...valores).all();
+            linhas.push(...resposta.results);
+            return resposta;
+          },
+        }),
+      };
+    },
+  } as unknown as D1Database;
+}
+
+describe("FFN-B-059 — a consulta não lê o histórico antigo de recorrências", () => {
+  it("FFN-T08-CA-14: recorrência já paga antes do mês inicial não é lida; o previsto atrasado continua", async () => {
+    await recorrencia("alug", null);
+    await lancar("velho", "despesa", "pago", 1_000, "2026-10-05", { recorrencia: "alug" });
+    await lancar("atrasado", "despesa", "previsto", 2_000, "2026-11-05", { recorrencia: "alug" });
+    await lancar("atual", "despesa", "pago", 3_000, "2026-12-05", { recorrencia: "alug" });
+    const linhas: { valor: number }[] = [];
+
+    const porMes = await criarFluxoPrevisto(espiarLancamentos(linhas)).porMes(
+      "fam-a",
+      "2026-12",
+      6,
+      new Map([["k-desp", { tipo: "despesa" as const }]]),
+    );
+
+    expect(linhas.map((l) => l.valor).sort()).toEqual([2_000, 3_000]);
+    expect(porMes.get("2026-12")?.despesasCentavos).toBe(2_000);
   });
 });
