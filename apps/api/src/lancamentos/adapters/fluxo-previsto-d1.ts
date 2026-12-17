@@ -25,9 +25,10 @@ export function criarFluxoPrevisto(d1: D1Database) {
             `SELECT tipo, estado, vencimento, valor_centavos AS valor, recorrencia_id AS recorrenciaId,
                competencia
              FROM lancamentos
-             WHERE familia_id = ? AND (estado = 'previsto' OR recorrencia_id IS NOT NULL)`,
+             WHERE familia_id = ?
+               AND (estado = 'previsto' OR (recorrencia_id IS NOT NULL AND competencia >= ?))`,
           )
-          .bind(familiaId)
+          .bind(familiaId, mesInicial)
           .all<{
             tipo: "receita" | "despesa";
             estado: string;

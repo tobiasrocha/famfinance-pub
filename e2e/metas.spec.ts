@@ -195,6 +195,7 @@ test("FFN-T06-CA-09: o formulário valida nome, valor e teto sem enviar", async 
 
   await page.getByLabel("Nome").fill("Casa");
   await page.getByLabel("Valor alvo (R$)").fill("100.000.000,01");
+  await expect(page.getByLabel("Valor alvo (R$)")).toHaveValue("100.000.000,01");
   await page.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByText("O valor máximo é R$ 100.000.000,00.")).toBeVisible();
   expect(enviados).toEqual([]);

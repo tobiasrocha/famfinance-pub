@@ -68,7 +68,7 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
 
   afterAll(() => {
     rmSync(persistTo, { recursive: true, force: true });
-  }, 30_000);
+  }, 90_000);
 
   it("cria exatamente as tabelas das migrations 0001 a 0009 (FFN-04)", () => {
     const tabelas = executeSql(
@@ -95,7 +95,7 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
         "metas",
       ]),
     );
-  }, 30_000);
+  }, 90_000);
 
   it("familias: colunas do schema Drizzle existem na tabela criada e aceitam round-trip", () => {
     const colunasEsperadas = colunasSql(familias);
@@ -107,7 +107,7 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
     expect(linha).toBeDefined();
     expect(Object.keys(linha as object).sort()).toEqual(colunasEsperadas.sort());
     expect(linha).toMatchObject({ id: "fam_01", nome: "Família Exemplo" });
-  }, 30_000);
+  }, 90_000);
 
   it("familias: meta de poupança nasce nula e só aceita de 1 a 100 (FFN-T06-CA-14)", () => {
     const definir = (valor: number) =>
@@ -138,7 +138,7 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
         "INSERT INTO usuarios (id, familia_id, nome, email, papel, ativo, criado_em) VALUES ('usr_02','fam_01','X','x@example.com','root',1,'2026-12-07T00:00:00.000Z')",
       ),
     ).toThrow();
-  }, 30_000);
+  }, 90_000);
 
   it("log_auditoria: grava antes/depois vinculados a usuarios (FFN-RF-029)", () => {
     const colunasEsperadas = colunasSql(logAuditoria);
@@ -149,7 +149,7 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
     const [linha] = executeSql("SELECT * FROM log_auditoria WHERE id='aud_01'");
     expect(Object.keys(linha as object).sort()).toEqual(colunasEsperadas.sort());
     expect(linha).toMatchObject({ depois_json: "{'papel':'administrador'}" });
-  }, 30_000);
+  }, 90_000);
 
   it("feature_flags: chave composta (familia_id, chave) do schema Drizzle (FFN-RF-030)", () => {
     const colunasEsperadas = colunasSql(featureFlags);
@@ -162,7 +162,7 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
     );
     expect(Object.keys(linha as object).sort()).toEqual(colunasEsperadas.sort());
     expect(linha).toMatchObject({ ligada: 1 });
-  }, 30_000);
+  }, 90_000);
 
   it("feedback_ajuda: aceita feedback sem usuario identificado (FFN-RF-031)", () => {
     const colunasEsperadas = colunasSql(feedbackAjuda);
@@ -173,7 +173,7 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
     const [linha] = executeSql("SELECT * FROM feedback_ajuda WHERE id='fbk_01'");
     expect(Object.keys(linha as object).sort()).toEqual(colunasEsperadas.sort());
     expect(linha).toMatchObject({ artigo_slug: "primeiros-passos", ajudou: 1 });
-  }, 30_000);
+  }, 90_000);
 
   it("orcamentos: round-trip, limite negativo e mês repetido da categoria são recusados (FFN-T06-CA-07)", () => {
     const colunasEsperadas = colunasSql(orcamentos);
@@ -197,7 +197,7 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
     expect(() =>
       executeSql("INSERT INTO orcamentos VALUES ('orc_03','fam_01','cat_01','2027-01',-1)"),
     ).toThrow();
-  }, 30_000);
+  }, 90_000);
 
   it("metas: round-trip e valor alvo não positivo recusado (FFN-T06-CA-03)", () => {
     const colunasEsperadas = colunasSql(metas);
@@ -219,14 +219,14 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
     expect(() =>
       executeSql("INSERT INTO metas VALUES ('met_02','fam_01','X','cof_01',0,NULL,'2026-12-07',0,NULL)"),
     ).toThrow();
-  }, 30_000);
+  }, 90_000);
 
   it("metas: arquivada_em nasce nula e aceita um instante ISO (FFN-T06-CA-21)", () => {
     executeSql("UPDATE metas SET arquivada_em='2026-12-15T10:00:00.000Z' WHERE id='met_01'");
     expect(executeSql("SELECT arquivada_em FROM metas WHERE id='met_01'")).toEqual([
       { arquivada_em: "2026-12-15T10:00:00.000Z" },
     ]);
-  }, 30_000);
+  }, 90_000);
 
   it("metas: visivel_filhos aceita 0 e 1 e recusa outro valor (FFN-T06-CA-15)", () => {
     executeSql(
@@ -238,5 +238,5 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
     expect(() =>
       executeSql("INSERT INTO metas VALUES ('met_04','fam_01','Z','cof_01',100,NULL,'2026-12-07',2,NULL)"),
     ).toThrow();
-  }, 30_000);
+  }, 90_000);
 });

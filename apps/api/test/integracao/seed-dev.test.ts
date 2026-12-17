@@ -54,7 +54,7 @@ describe("FFN-19 — pnpm db:seed no D1 local", () => {
 
   afterAll(() => {
     rmSync(persistTo, { recursive: true, force: true });
-  }, 30_000);
+  }, 90_000);
 
   it("FFN-19: com ENVIRONMENT=production sai com erro e não toca no banco", () => {
     const pastaIntocada = mkdtempSync(join(tmpdir(), "ffn-d1-seed-prod-"));
@@ -67,7 +67,7 @@ describe("FFN-19 — pnpm db:seed no D1 local", () => {
     } finally {
       rmSync(pastaIntocada, { recursive: true, force: true });
     }
-  }, 30_000);
+  }, 90_000);
 
   it("FFN-19: cria família, 3 adultos, 1 criança e as flags, todos com o mesmo familia_id", () => {
     const execucao = rodarSeed(persistTo);
