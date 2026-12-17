@@ -192,6 +192,8 @@ test("FFN-T06-CA-09: o formulário valida nome, valor e teto sem enviar", async 
   await page.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByText("Informe o nome da meta.")).toBeVisible();
   await expect(page.getByText("Informe um valor maior que zero.")).toBeVisible();
+  // Só preencher depois de o foco no primeiro erro ter chegado; senão ele rouba a digitação.
+  await expect(page.getByLabel("Nome")).toBeFocused();
 
   await page.getByLabel("Nome").fill("Casa");
   await page.getByLabel("Valor alvo (R$)").fill("100.000.000,01");
