@@ -43,7 +43,7 @@ O FamFinance passa a ter um ícone próprio e abre sem a barra do navegador. Sem
 - **No celular:** use a barra de baixo (Painel, Lançamentos e Mais). Em **Mais** ficam Contas e Ajuda.
 - **No computador:** use o menu lateral.
 - Importar e Orçamento aparecem no menu quando ficarem prontos.
-- O papel filho vê Início e Ajuda.
+- O papel filho vê Resumo, Configurações e Ajuda.
 - O botão **?** abre a ajuda da tela em que você está.
 
 ## Seu papel

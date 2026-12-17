@@ -29,6 +29,20 @@ export function criarResumoLancamentos(d1: D1Database) {
       return totais;
     },
 
+    /** Total das despesas pagas entre as duas datas, pela data e pelo valor pagos. */
+    async despesasPagas(familiaId: string, de: string, ate: string) {
+      const linha = await d1
+        .prepare(
+          `SELECT COALESCE(SUM(valor_centavos + juros_desconto_centavos), 0) AS total
+           FROM lancamentos
+           WHERE familia_id = ? AND tipo = 'despesa' AND estado IN ('pago', 'conciliado')
+             AND pago_em BETWEEN ? AND ?`,
+        )
+        .bind(familiaId, de, ate)
+        .first<{ total: number }>();
+      return linha?.total ?? 0;
+    },
+
     async previstosAte(familiaId: string, data: string) {
       const { results } = await d1
         .prepare(

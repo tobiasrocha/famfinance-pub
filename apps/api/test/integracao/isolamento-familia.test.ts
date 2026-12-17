@@ -60,6 +60,7 @@ const ROTAS_COBERTAS = [
   "PATCH /api/v1/metas/:id",
   "GET /api/v1/meta-poupanca",
   "PUT /api/v1/meta-poupanca",
+  "GET /api/v1/resumo-familiar",
 ];
 
 const CONTA_A = "01JFFNC0NTAA00000000000001";
@@ -289,6 +290,21 @@ describe("FFN-ADR-007 — isolamento entre famílias", () => {
     expect(definir.status).toBe(404);
     expect(await copiar.json()).toEqual({ copiados: 0 });
     expect(await fotografiaDaFamiliaA()).toEqual(antes);
+  });
+
+  it("FFN-T09-CA-06: o resumo de B não traz meta nem número da família A", async () => {
+    await pedir(ADMIN_A, "PATCH", "/api/v1/metas/meta-a", { visivelFilhos: true });
+    await pedir(ADMIN_A, "PUT", "/api/v1/meta-poupanca", { percentual: 15 });
+
+    const resposta = await pedir(ADULTO_B, "GET", "/api/v1/resumo-familiar");
+
+    await semDadosDaFamiliaA(resposta.clone());
+    expect(await resposta.json()).toMatchObject({
+      valorPoupadoCentavos: 0,
+      percentual: null,
+      metaPoupancaPercentual: null,
+      metas: [],
+    });
   });
 
   it("FFN-T06-CA-14: adulto B não vê nem altera a meta de poupança da família A", async () => {

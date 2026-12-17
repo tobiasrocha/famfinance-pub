@@ -47,6 +47,19 @@ async function abrir(page: Page, opcoes: Opcoes = {}) {
       return rota.fulfill({ json: { usuarioId: "u1", familiaId: "f1", papel, flags: [] } });
     }
     if (caminho === "/api/v1/contas") return rota.fulfill({ json: { contas } });
+    // A tela inicial do filho; os testes dela ficam em resumo-familiar.spec.ts.
+    if (caminho === "/api/v1/resumo-familiar") {
+      return rota.fulfill({
+        json: {
+          mes: "2026-12",
+          valorPoupadoCentavos: 0,
+          percentual: null,
+          metaPoupancaPercentual: null,
+          metas: [],
+          dica: "Guardar antes de gastar é um bom jeito de realizar os planos da família.",
+        },
+      });
+    }
     // O painel tem os próprios testes (painel.spec.ts).
     if (caminho === "/api/v1/painel") {
       const zero = { receitasCentavos: 0, despesasCentavos: 0 };
@@ -280,7 +293,7 @@ test("FFN-T02: atalho N abre no Painel", async ({ page }) => {
 
 test("FFN-T02-CA-03: filho não tem o lançamento rápido", async ({ page }) => {
   await abrir(page, { papel: "filho" });
-  await expect(page.getByRole("heading", { level: 1, name: "Início" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Resumo" })).toBeVisible();
 
   await expect(lancar(page)).toHaveCount(0);
   await page.keyboard.press("n");

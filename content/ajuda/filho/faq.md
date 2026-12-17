@@ -2,8 +2,8 @@
 titulo: Perguntas frequentes — filho
 papeis: [filho]
 telas: [FFN-T09]
-versao: 1.1
-atualizado_em: 2026-12-10
+versao: 1.2
+atualizado_em: 2026-12-16
 ---
 
 # Perguntas frequentes — filho
@@ -14,6 +14,9 @@ atualizado_em: 2026-12-10
 
 **O que é uma meta?**
 É um objetivo da família, como uma viagem. A barra mostra quanto já foi guardado.
+
+**Posso ver o resumo sem internet?**
+Sim, o último que você abriu neste aparelho. Ao tocar em **Sair e apagar dados deste aparelho**, ele é apagado.
 
 **Por que não vejo os gastos da família?**
 Essas informações ficam só com os adultos. O seu resumo mostra o que é importante para você.

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useConsulta, useOnline } from "../../api";
 import { Aviso, Carregando } from "../../componentes/Estados";
-import { useAtalho } from "../../navegacao";
+import { Link, useAtalho } from "../../navegacao";
 
 import { FormularioMeta } from "./FormularioMeta";
 import { MetaPoupanca } from "./MetaPoupanca";
@@ -130,6 +130,9 @@ export function SecaoMetas() {
             não teria para onde devolver o foco (WCAG 2.4.3). */}
         {botao}
       </div>
+      <Link para="/resumo" className="link inline-flex min-h-11 items-center">
+        Ver o que os filhos veem
+      </Link>
       <p role="status" className={mensagem ? "mt-3 text-success" : "sr-only"}>
         {mensagem}
       </p>

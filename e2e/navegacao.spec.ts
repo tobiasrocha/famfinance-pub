@@ -55,12 +55,12 @@ for (const papel of ["administrador", "adulto"]) {
   });
 }
 
-test("FFN-T09-CA-02: filho vê só Início, Configurações e Ajuda e não abre telas de finanças", async ({
+test("FFN-T09-CA-02: filho vê só Resumo, Configurações e Ajuda e não abre telas de finanças", async ({
   page,
 }) => {
   await entrar(page, "filho");
-  await expect(titulo(page, "Início")).toBeVisible();
-  await expect(menu(page).getByRole("link")).toHaveText(["Início", "Configurações", "Ajuda"]);
+  await expect(titulo(page, "Resumo")).toBeVisible();
+  await expect(menu(page).getByRole("link")).toHaveText(["Resumo", "Configurações", "Ajuda"]);
 
   for (const caminho of ["/lancamentos", "/contas"]) {
     await page.goto(caminho);
