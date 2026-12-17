@@ -27,6 +27,12 @@ export interface RepositorioIdentidade {
 
 type Quem = { familiaId: string; usuarioId: string };
 
+/** Devolve a identidade de qualquer membro, inclusive filho; não membro é recusado. */
+export function exigirMembro(identidade: Identidade): Quem {
+  if (identidade.tipo !== "membro") throw new FalhaDeRegra("sem_permissao");
+  return identidade;
+}
+
 /** Devolve a identidade de administrador ou adulto; filho e não membro são recusados. */
 export function exigirAdulto(identidade: Identidade): Quem {
   if (identidade.tipo !== "membro" || identidade.papel === "filho") {

@@ -54,7 +54,7 @@ export const ENTRAR_COM_GOOGLE = "entrar_com_google";
 /** O que também fica no aparelho. Nada de membros nem de e-mails. */
 // Dos lançamentos, só os recentes e a lista de um período: buscas e filtros não ficam gravados.
 const NO_APARELHO =
-  /^\/api\/v1\/((eu|contas|categorias|painel)(\?|$)|lancamentos\?(tipo=despesa&estado=pago|de=[\d-]+&ate=[\d-]+)$)/;
+  /^\/api\/v1\/((eu|contas|categorias|painel|resumo-familiar)(\?|$)|lancamentos\?(tipo=despesa&estado=pago|de=[\d-]+&ate=[\d-]+)$)/;
 
 async function guardar(url: string, dados: unknown) {
   if (url === EU) {
@@ -67,9 +67,12 @@ async function guardar(url: string, dados: unknown) {
       return;
     }
     const antes = await ler<Eu>("copias", EU);
-    const outraPessoa = !!antes && !antes.semCadastro && antes.usuarioId !== novo.usuarioId;
-    // A cópia é de quem a abriu, e filho não vê finanças.
-    if (novo.papel === "filho" || outraPessoa || foraEntrou()) {
+    const anterior = antes && !antes.semCadastro ? antes : undefined;
+    const outraPessoa = !!anterior && anterior.usuarioId !== novo.usuarioId;
+    // A cópia é de quem a abriu, e filho não vê finanças: só fica o que ele já abriu como filho.
+    const virouFilho = novo.papel === "filho" && anterior?.papel !== "filho";
+    if (virouFilho || outraPessoa || foraEntrou()) {
+      marcarForaEntrou(); // só sai com "apagado": limpeza que falha é repetida na próxima abertura
       await esvaziarCopias();
     }
   }

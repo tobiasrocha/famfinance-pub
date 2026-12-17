@@ -1,4 +1,5 @@
-/** Telas, menu e artigo de ajuda de cada caminho (FFN-12). Telas de finanças são de adultos. */
+/** Telas, menu e artigo de ajuda de cada caminho (FFN-12). Telas de finanças são de adultos;
+ * o filho só tem o resumo (FFN-T09). */
 import { Aviso } from "./componentes/Estados";
 import { Link } from "./navegacao";
 import { EsteAparelho } from "./rotas/configuracoes/EsteAparelho";
@@ -8,6 +9,7 @@ import { PaginaLancamentos } from "./rotas/lancamentos/PaginaLancamentos";
 import { PaginaOrcamento } from "./rotas/orcamento/PaginaOrcamento";
 import { PaginaPainel } from "./rotas/painel/PaginaPainel";
 import { PaginaRelatorios } from "./rotas/relatorios/PaginaRelatorios";
+import { PaginaResumo } from "./rotas/resumo/PaginaResumo";
 
 export interface ItemDeMenu {
   para: string;
@@ -28,7 +30,7 @@ export function itensDoMenu(caminho: string, papel: string, comAjuda: boolean): 
   };
   if (!adulto) {
     return [
-      { para: "/", titulo: "Início", atual: caminho === "/" },
+      { para: "/", titulo: "Resumo", atual: caminho === "/" },
       configuracoes,
       ...(comAjuda ? [ajuda] : []),
     ];
@@ -60,7 +62,7 @@ export function artigoDaTela(caminho: string, papel: string): string {
   if (caminho.startsWith("/ajuda")) return "comum/primeiros-passos";
   if (papel === "filho") return "filho/guia";
   if (caminho === "/configuracoes" && papel === "administrador") return "administrador/guia";
-  if (caminho === "/orcamento") return "adulto/orcamento-e-metas";
+  if (caminho === "/orcamento" || caminho === "/resumo") return "adulto/orcamento-e-metas";
   return caminho === "/lancamentos" ? "adulto/lancar-despesa" : "adulto/guia";
 }
 
@@ -83,14 +85,8 @@ export function Tela(props: {
   const administrador = papel === "administrador";
 
   if (caminho === "/" && adulto) return <PaginaPainel />;
-  if (caminho === "/") {
-    return (
-      <>
-        <h1 className="text-3xl">Início</h1>
-        <p className="mt-2">As telas de finanças chegam nas próximas versões.</p>
-      </>
-    );
-  }
+  // Em "/resumo", a pré-visualização do adulto.
+  if (caminho === "/" || caminho === "/resumo") return <PaginaResumo />;
 
   if (caminho === "/contas" && adulto) return <PaginaContas />;
   if (caminho === "/orcamento" && adulto) return <PaginaOrcamento />;

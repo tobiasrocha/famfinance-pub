@@ -76,6 +76,20 @@ describe("marca ffn.foraEntrou", () => {
     expect(await consultar("/api/v1/contas")).toEqual({ estado: "falha", status: 0 });
   });
 
+  it("FFN-T09-CA-06: limpeza falha quando o adulto vira filho e é repetida na abertura seguinte", async () => {
+    const eu = (papel: string) => ({ usuarioId: "u1", papel, flags: [] });
+    armazenamento.ler.mockResolvedValueOnce(eu("adulto")).mockResolvedValueOnce(eu("filho"));
+    armazenamento.esvaziar.mockResolvedValueOnce("falhou");
+    vi.stubGlobal("fetch", () => Promise.resolve(Response.json(eu("filho"))));
+
+    await consultar("/api/v1/eu");
+    expect(itens.has(MARCA)).toBe(true);
+
+    await consultar("/api/v1/eu");
+    expect(armazenamento.esvaziar).toHaveBeenCalledTimes(2);
+    expect(itens.has(MARCA)).toBe(false);
+  });
+
   it("a marca some só depois de a limpeza dar certo", async () => {
     itens.set(MARCA, "1");
     armazenamento.esvaziar.mockResolvedValueOnce("falhou");

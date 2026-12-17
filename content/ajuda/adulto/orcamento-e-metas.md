@@ -3,7 +3,7 @@ titulo: Orçamento e metas
 papeis: [administrador, adulto]
 telas: [FFN-T06]
 processo: FFN-PR-05
-versao: 1.6
+versao: 1.7
 atualizado_em: 2026-12-16
 ---
 
@@ -37,13 +37,14 @@ A meta de poupança diz quanto da receita de cada mês a família quer guardar.
 2. Toque em **Salvar** (ou aperte **Enter**). Só sair do campo não salva.
 3. Para tirar a meta, apague o campo e salve.
 
-A meta é uma só para a família e vale para todos os meses. Por enquanto ela fica apenas registrada: não há aviso quando a família poupa menos, e os filhos não a veem. Só adultos a mudam, cada mudança fica no histórico de auditoria e, sem internet, o campo fica desligado.
+A meta é uma só para a família e vale para todos os meses. Ela aparece no resumo dos filhos como **Meta da família**; não há aviso quando a família poupa menos. Só adultos a mudam, cada mudança fica no histórico de auditoria e, sem internet, o campo fica desligado.
 
 ## Mostrar a meta aos filhos
 Cada meta tem a opção **Visível aos filhos**, desmarcada por padrão. Marque ao criar a meta ou, depois, na lista, na própria meta; desmarque para ocultar de novo. As metas visíveis mostram a marca "visível aos filhos".
 
 - O filho vê só o **nome** e o **progresso** da meta, nunca o saldo da conta nem o valor alvo.
-- A tela do filho ainda não está disponível: por enquanto a marca só deixa a meta pronta para ela.
+- A tela inicial do filho é o **Resumo**: o valor poupado no mês, o percentual sobre as receitas pagas, a meta de poupança, as metas visíveis e uma dica. Não mostra lançamentos, categorias, contas nem pessoas.
+- Para conferir, toque em **Ver o que os filhos veem**, na seção **Metas**.
 - Só adultos mudam essa opção, e a mudança fica no histórico de auditoria.
 
 ## Editar, arquivar e desarquivar uma meta
