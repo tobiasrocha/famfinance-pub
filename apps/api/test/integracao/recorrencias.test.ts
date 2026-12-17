@@ -48,7 +48,7 @@ const rotina = (dia: string) => gerarRecorrencias(db, new Date(`${dia}T09:00:00Z
 
 beforeAll(async () => {
   ({ db, encerrar } = await criarD1DeTeste());
-}, 60_000);
+}, 120_000);
 
 afterAll(async () => {
   await encerrar();

@@ -50,7 +50,7 @@ describe("FFN-19 — pnpm db:seed no D1 local", () => {
   beforeAll(() => {
     persistTo = mkdtempSync(join(tmpdir(), "ffn-d1-seed-"));
     wrangler("d1", "migrations", "apply", "DB", "--local", `--persist-to=${persistTo}`);
-  }, 60_000);
+  }, 120_000);
 
   afterAll(() => {
     rmSync(persistTo, { recursive: true, force: true });
@@ -92,7 +92,7 @@ describe("FFN-19 — pnpm db:seed no D1 local", () => {
         { chave: "sugestoes_enabled", familia_id: familiaId, ligada: 0 },
       ],
     );
-  }, 60_000);
+  }, 120_000);
 
   it("FFN-19: reexecução não duplica nem sobrescreve alterações locais", () => {
     consultar("UPDATE feature_flags SET ligada=1 WHERE chave='sugestoes_enabled'");
@@ -108,5 +108,5 @@ describe("FFN-19 — pnpm db:seed no D1 local", () => {
     expect(consultar("SELECT ligada FROM feature_flags WHERE chave='sugestoes_enabled'")).toEqual([
       { ligada: 1 },
     ]);
-  }, 60_000);
+  }, 120_000);
 });

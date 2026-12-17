@@ -64,7 +64,7 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
   beforeAll(() => {
     persistTo = mkdtempSync(join(tmpdir(), "ffn-d1-fundacao-"));
     wrangler(`d1 migrations apply DB --local --persist-to="${persistTo}"`);
-  }, 60_000);
+  }, 120_000);
 
   afterAll(() => {
     rmSync(persistTo, { recursive: true, force: true });

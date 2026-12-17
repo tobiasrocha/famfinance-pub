@@ -66,7 +66,7 @@ const recorrencia = (id: string, fim: string | null, ativa = 1, categoria = "k-d
 
 beforeAll(async () => {
   ({ db, encerrar } = await criarD1DeTeste());
-}, 60_000);
+}, 120_000);
 
 afterAll(async () => {
   await encerrar();

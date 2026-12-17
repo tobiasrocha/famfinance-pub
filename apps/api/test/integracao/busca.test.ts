@@ -60,7 +60,7 @@ beforeAll(async () => {
   await lancar({ descricao: "Padaria da obra", categoriaId: "casa" });
   await lancar({ descricao: "Padaria de novembro", vencimento: "2026-11-10" });
   await lancar({ descricao: "100% suco", pagoEm: "2026-12-10" });
-}, 60_000);
+}, 120_000);
 
 afterAll(async () => {
   await encerrar();

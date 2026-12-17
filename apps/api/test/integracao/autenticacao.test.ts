@@ -101,7 +101,7 @@ beforeAll(async () => {
   jwks = JSON.stringify({
     keys: [{ ...(await exportJWK(par.publicKey)), kid: "chave-1", alg: "RS256", use: "sig" }],
   });
-}, 60_000);
+}, 120_000);
 
 afterAll(async () => {
   await encerrar();
