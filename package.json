@@ -2,7 +2,7 @@
   "name": "famfinance",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
-  "version": "0.36.0",
+  "version": "0.37.0",
   "description": "FamFinance (FFN) — monorepo: API Hono em Worker único + PWA React/Vite + domínio sem frameworks.",
   "packageManager": "pnpm@12.26.0",
   "type": "module",

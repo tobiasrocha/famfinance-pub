@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.37.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.36.0...v0.37.0) (2026-12-17)
+
+
+### Features
+
+* **resumo:** resumo familiar para o filho (FFN-B-033) ([ea965de](https://github.com/tobiasrocha/famfinance-pub/commit/ea965de8c81bf8f97faee2dcb625c30b8caa94c7))
+* **resumo:** resumo familiar para o filho (FFN-B-033) ([5b487c1](https://github.com/tobiasrocha/famfinance-pub/commit/5b487c13ad3f9b3dbd31fabc3d648481161fd603))
+
 ## [0.36.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.35.1...v0.36.0) (2026-12-16)
 
 
