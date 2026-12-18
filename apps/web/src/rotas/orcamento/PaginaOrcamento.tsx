@@ -8,6 +8,7 @@ import { SeletorDeMes } from "../../componentes/SeletorDeMes";
 import type { OpcaoCategoria } from "../lancamentos/tipos";
 import { somarMeses } from "../lancamentos/tipos";
 
+import { criarFilaDeEnvio } from "./fila-de-envio";
 import { LinhaDeOrcamento, type Resultado } from "./LinhaDeOrcamento";
 import { SecaoMetas } from "./SecaoMetas";
 
@@ -18,6 +19,28 @@ interface ItemDeOrcamento {
 }
 
 type Limites = Record<string, number | null>;
+
+/** Uma fila por mês e categoria, fora da tela: um envio pendente sobrevive a sair e voltar. */
+const filas = new Map<
+  string,
+  { rodar: (envio: () => Promise<Resultado>) => Promise<Resultado>; pendentes: number }
+>();
+
+async function enfileirar(chave: string, envio: () => Promise<Resultado>): Promise<Resultado> {
+  let fila = filas.get(chave);
+  if (!fila) {
+    fila = { rodar: criarFilaDeEnvio((tarefa) => tarefa()), pendentes: 0 };
+    filas.set(chave, fila);
+  }
+  fila.pendentes += 1;
+  try {
+    return await fila.rodar(envio);
+  } finally {
+    fila.pendentes -= 1;
+  }
+}
+
+const temPendente = (chave: string) => (filas.get(chave)?.pendentes ?? 0) > 0;
 
 export function PaginaOrcamento() {
   const online = useOnline();
@@ -47,7 +70,10 @@ export function PaginaOrcamento() {
     setRevisao((n) => n + 1);
   };
 
-  async function salvar(categoriaId: string, limiteCentavos: number | null): Promise<Resultado> {
+  const salvar = (categoriaId: string, limiteCentavos: number | null) =>
+    enfileirar(`${mes}:${categoriaId}`, () => enviar(categoriaId, limiteCentavos));
+
+  async function enviar(categoriaId: string, limiteCentavos: number | null): Promise<Resultado> {
     // PUT é idempotente: repetir com o mesmo corpo dá o mesmo resultado.
     const resposta = await fetch("/api/v1/orcamentos", {
       method: "PUT",
@@ -158,12 +184,14 @@ export function PaginaOrcamento() {
                 <ul ref={lista} className="mt-4 grid gap-3">
                   {ordenadas.map(({ categoria, filha }) => (
                     <LinhaDeOrcamento
-                      key={`${mes}-${categoria.id}`}
+                      // A cópia e o "Tentar de novo" recomeçam o campo, mesmo com rascunho.
+                      key={`${mes}-${categoria.id}-${revisao}`}
                       nome={categoria.nome}
                       filha={filha}
                       limiteCentavos={limiteDe(categoria.id)}
                       consumoCentavos={itens.get(categoria.id)?.consumoCentavos ?? 0}
                       editavel={online}
+                      envioPendente={temPendente(`${mes}:${categoria.id}`)}
                       aoSalvar={(limite) => salvar(categoria.id, limite)}
                     />
                   ))}
