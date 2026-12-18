@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.38.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.37.2...v0.38.0) (2026-12-18)
+
+
+### Features
+
+* **importacao:** ler extrato da Caixa (OFX, OFC, TXT) e CSV (FFN-B-061) ([3b83048](https://github.com/tobiasrocha/famfinance-pub/commit/3b830489089393636cd02e951624ca5a990688fb))
+* **importacao:** ler extrato da Caixa (OFX, OFC, TXT) e CSV (FFN-B-061) ([4d6b14e](https://github.com/tobiasrocha/famfinance-pub/commit/4d6b14e8cda1fc13929a1f58f638b2f05b3a383b))
+
 ## [0.37.2](https://github.com/tobiasrocha/famfinance-pub/compare/v0.37.1...v0.37.2) (2026-12-18)
 
 
