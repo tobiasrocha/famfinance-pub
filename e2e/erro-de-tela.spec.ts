@@ -2,28 +2,38 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-/** `itens` nulo faz o orçamento falhar ao ser montado. */
-async function abrir(page: Page) {
-  await page.route("**/api/v1/**", (rota) => {
+/**
+ * `itens` nulo faz o orçamento falhar ao ser montado. A resposta do orçamento só sai quando o
+ * teste chama `liberar`: até lá, a tela já mostra os alertas das metas (404 simulado), que não
+ * podem confundir a busca pelo alerta da falha.
+ */
+async function abrir(page: Page, { segurar = false } = {}) {
+  let liberar = () => {};
+  const portao = segurar ? new Promise<void>((resolver) => (liberar = resolver)) : undefined;
+  await page.route("**/api/v1/**", async (rota) => {
     const caminho = new URL(rota.request().url()).pathname;
     if (caminho === "/api/v1/eu") {
       return rota.fulfill({ json: { usuarioId: "u1", papel: "adulto", flags: [] } });
     }
     if (caminho === "/api/v1/orcamentos") {
+      await portao;
       return rota.fulfill({ json: { mes: "2026-12", itens: null } });
     }
     if (caminho === "/api/v1/categorias") return rota.fulfill({ json: [] });
     return rota.fulfill({ status: 404 });
   });
   await page.goto("/orcamento");
+  return liberar;
 }
 
 test("FFN-12-CA-01: a falha da tela é anunciada e o menu continua funcionando", async ({
   page,
 }) => {
-  await abrir(page);
+  const liberar = await abrir(page, { segurar: true });
+  await expect(page.getByRole("alert")).toHaveCount(2);
+  liberar();
 
-  const alerta = page.getByRole("alert");
+  const alerta = page.getByRole("alert").filter({ hasText: "Algo deu errado nesta tela." });
   await expect(alerta).toContainText("Algo deu errado nesta tela.");
   await expect(alerta.getByRole("button", { name: "Recarregar" })).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).analyze();
