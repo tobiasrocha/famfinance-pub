@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.37.2](https://github.com/tobiasrocha/famfinance-pub/compare/v0.37.1...v0.37.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **web:** copias no aparelho do filho, orcamento com rede lenta e tela de erro (FFN-B-060) ([9ac2395](https://github.com/tobiasrocha/famfinance-pub/commit/9ac23954b8b35dad64d1516a6855fc435432455d))
+* **web:** copias no aparelho do filho, orcamento com rede lenta e tela de erro (FFN-B-060) ([51f8af3](https://github.com/tobiasrocha/famfinance-pub/commit/51f8af33bb3c76271f57f8705cb9cae49d5f600e))
+
 ## [0.37.1](https://github.com/tobiasrocha/famfinance-pub/compare/v0.37.0...v0.37.1) (2026-12-17)
 
 
