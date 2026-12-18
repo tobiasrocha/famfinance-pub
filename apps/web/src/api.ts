@@ -1,7 +1,7 @@
 /** Acesso à API, com cópia do que já foi aberto para consultar sem internet. */
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { esvaziar, gravar, ler, type Limpeza } from "./offline/armazenamento";
+import { apagar, esvaziar, gravar, ler, type Limpeza } from "./offline/armazenamento";
 import {
   foraEntrou,
   marcarForaEntrou,
@@ -57,6 +57,7 @@ const NO_APARELHO =
   /^\/api\/v1\/((eu|contas|categorias|painel|resumo-familiar)(\?|$)|lancamentos\?(tipo=despesa&estado=pago|de=[\d-]+&ate=[\d-]+)$)/;
 
 async function guardar(url: string, dados: unknown) {
+  let gravavel = true;
   if (url === EU) {
     const novo = dados as Eu;
     // Quem não é membro não guarda nada, nem o status do próprio pedido de acesso (FFN-T13).
@@ -73,11 +74,15 @@ async function guardar(url: string, dados: unknown) {
     const virouFilho = novo.papel === "filho" && anterior?.papel !== "filho";
     if (virouFilho || outraPessoa || foraEntrou()) {
       marcarForaEntrou(); // só sai com "apagado": limpeza que falha é repetida na próxima abertura
-      await esvaziarCopias();
+      // Sem gravar o /eu novo, a próxima abertura repete a limpeza, mesmo que a marca não
+      // tenha sido aceita (FFN-T09-CA-08).
+      gravavel = (await esvaziarCopias()) === "apagado";
+      // Com o /eu de adulto no aparelho, o app abriria como adulto sem internet.
+      if (!gravavel && novo.papel === "filho") await apagar("copias", EU);
     }
   }
   salvos.set(url, dados);
-  if (NO_APARELHO.test(url)) await gravar("copias", url, dados);
+  if (gravavel && NO_APARELHO.test(url)) await gravar("copias", url, dados);
 }
 
 /** A marca de pessoa de fora só sai com "apagado": a falha de abertura do banco pode ser transitória. */

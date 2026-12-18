@@ -329,3 +329,170 @@ test("FFN-T06-CA-01: cada salvamento é anunciado de novo ao leitor de tela", as
     })
     .toBe(true);
 });
+
+/** Retém cada PUT até o teste liberar, na ordem em que chegaram. */
+async function reterPuts(page: Page) {
+  const retidos: ((status?: number) => void)[] = [];
+  await page.route("**/api/v1/orcamentos", async (rota) => {
+    if (rota.request().method() !== "PUT") return rota.fallback();
+    const status = await new Promise<number | undefined>((liberar) => retidos.push(liberar));
+    return status === undefined ? rota.fallback() : rota.fulfill({ status });
+  });
+  return retidos;
+}
+
+/** Ida e volta pela interceptação: o que a página enviou antes já chegou ao teste. */
+const sincronizar = (page: Page) =>
+  page.evaluate(async () => {
+    await fetch("/api/v1/categorias");
+  });
+
+async function confirmar(page: Page, nome: string, valor: string) {
+  await campo(page, nome).fill(valor);
+  await campo(page, nome).press("Enter");
+}
+
+test("FFN-T06-CA-25: a resposta atrasada não apaga o valor confirmado depois", async ({ page }) => {
+  const limites: Record<string, Limites> = {};
+  const { enviados } = await abrir(page, limites, {});
+  const retidos = await reterPuts(page);
+
+  await confirmar(page, "Lazer", "100");
+  await confirmar(page, "Lazer", "200");
+  await sincronizar(page);
+  expect(retidos).toHaveLength(1);
+
+  retidos[0]?.();
+  await expect(linha(page, "Lazer")).toContainText("de R$ 100,00");
+  await expect(campo(page, "Lazer")).toHaveValue("200");
+
+  await expect.poll(() => retidos.length).toBe(2);
+  retidos[1]?.();
+  await expect(linha(page, "Lazer")).toContainText("de R$ 200,00");
+  await expect(campo(page, "Lazer")).toHaveValue("200,00");
+  expect(limites["2026-12"]).toEqual({ lazer: 20_000 });
+  expect(enviados).toHaveLength(2);
+});
+
+test("FFN-T06-CA-25: a resposta não apaga o que ainda está sendo digitado", async ({ page }) => {
+  const limites: Record<string, Limites> = {};
+  await abrir(page, limites, {});
+  const retidos = await reterPuts(page);
+
+  await confirmar(page, "Lazer", "100");
+  await campo(page, "Lazer").fill("25");
+  await expect.poll(() => retidos.length).toBe(1);
+  retidos[0]?.();
+
+  await expect(linha(page, "Lazer")).toContainText("de R$ 100,00");
+  await expect(campo(page, "Lazer")).toHaveValue("25");
+
+  await campo(page, "Lazer").press("Enter");
+  await expect.poll(() => retidos.length).toBe(2);
+  retidos[1]?.();
+  await expect(linha(page, "Lazer")).toContainText("de R$ 25,00");
+  expect(limites["2026-12"]).toEqual({ lazer: 2_500 });
+});
+
+test("FFN-T06-CA-25: se o último envio falhar, voltar ao valor anterior é enviado", async ({
+  page,
+}) => {
+  const limites: Record<string, Limites> = {};
+  await abrir(page, limites, {});
+  const retidos = await reterPuts(page);
+
+  await confirmar(page, "Lazer", "100");
+  await confirmar(page, "Lazer", "200");
+  await expect.poll(() => retidos.length).toBe(1);
+  retidos[0]?.();
+  await expect.poll(() => retidos.length).toBe(2);
+  retidos[1]?.(500);
+  await expect(page.getByText("Não conseguimos salvar. Tente de novo.")).toBeVisible();
+  await expect(campo(page, "Lazer")).toHaveValue("200");
+
+  await confirmar(page, "Lazer", "");
+  await expect.poll(() => retidos.length).toBe(3);
+  retidos[2]?.();
+  await expect(linha(page, "Lazer")).toContainText("sem limite");
+  expect(limites["2026-12"]).toEqual({});
+});
+
+test("FFN-T06-CA-25: copiar continua atualizando o campo alterado e desfeito", async ({ page }) => {
+  await abrir(page, { "2026-11": { lazer: 40_000 } }, {});
+  await campo(page, "Lazer").fill("5");
+  await campo(page, "Lazer").fill("");
+  await page.getByRole("button", { name: "Copiar orçamento do mês anterior" }).click();
+
+  await expect(campo(page, "Lazer")).toHaveValue("400,00");
+});
+
+test("FFN-T06-CA-25: sair da tela e voltar mantém um envio por vez, e desfazer vence", async ({
+  page,
+}) => {
+  const limites: Record<string, Limites> = { "2026-12": { lazer: 5_000 } };
+  await abrir(page, limites, {});
+  const retidos = await reterPuts(page);
+
+  await confirmar(page, "Lazer", "100");
+  await expect.poll(() => retidos.length).toBe(1);
+  await page.evaluate(() => {
+    window.history.pushState(null, "", "/mais");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect(page.getByRole("heading", { level: 1, name: "Mais" })).toBeVisible();
+  await page.goBack();
+  await expect(campo(page, "Lazer")).toHaveValue("50,00");
+
+  // Só passar pelo campo não regrava o valor lido antes de o envio pendente chegar.
+  await campo(page, "Lazer").focus();
+  await campo(page, "Transporte").focus();
+  await confirmar(page, "Lazer", "50");
+  await sincronizar(page);
+  expect(retidos).toHaveLength(1);
+
+  retidos[0]?.();
+  await expect.poll(() => retidos.length).toBe(2);
+  retidos[1]?.();
+  await expect(campo(page, "Lazer")).toHaveValue("50,00");
+  await expect.poll(() => limites["2026-12"]).toEqual({ lazer: 5_000 });
+  expect(retidos).toHaveLength(2);
+});
+
+test("FFN-T06-CA-25: voltar ao valor pendente não esconde a falha do envio", async ({ page }) => {
+  await abrir(page, {}, {});
+  const retidos = await reterPuts(page);
+
+  await confirmar(page, "Lazer", "100");
+  await campo(page, "Lazer").fill("5");
+  await confirmar(page, "Lazer", "100");
+  await expect.poll(() => retidos.length).toBe(1);
+  retidos[0]?.(500);
+
+  await expect(page.getByText("Não conseguimos salvar. Tente de novo.")).toBeVisible();
+});
+
+test("FFN-T06-CA-25: sair da tela e voltar não põe dois envios em voo", async ({ page }) => {
+  const limites: Record<string, Limites> = {};
+  await abrir(page, limites, {});
+  const retidos = await reterPuts(page);
+
+  await confirmar(page, "Lazer", "100");
+  await expect.poll(() => retidos.length).toBe(1);
+  await page.evaluate(() => {
+    window.history.pushState(null, "", "/mais");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect(page.getByRole("heading", { level: 1, name: "Mais" })).toBeVisible();
+  await page.goBack();
+
+  await confirmar(page, "Lazer", "200");
+  await sincronizar(page);
+  expect(retidos).toHaveLength(1);
+
+  retidos[0]?.();
+  await expect.poll(() => retidos.length).toBe(2);
+  retidos[1]?.();
+  await expect(linha(page, "Lazer")).toContainText("de R$ 200,00");
+  await expect(campo(page, "Lazer")).toHaveValue("200,00");
+  expect(limites["2026-12"]).toEqual({ lazer: 20_000 });
+});

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const armazenamento = vi.hoisted(() => ({
+  apagar: vi.fn(() => Promise.resolve()),
   esvaziar: vi.fn(() => Promise.resolve("apagado")),
   gravar: vi.fn(() => Promise.resolve()),
   ler: vi.fn(() => Promise.resolve<unknown>({ contas: [] })),

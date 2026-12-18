@@ -35,6 +35,8 @@ export function LinhaDeOrcamento(props: {
   limiteCentavos: number | null;
   consumoCentavos: number;
   editavel: boolean;
+  /** Só vale na montagem: há envio desta categoria feito antes de a linha existir. */
+  envioPendente: boolean;
   aoSalvar: (limiteCentavos: number | null) => Promise<Resultado>;
 }) {
   const { nome, limiteCentavos: limite, consumoCentavos: consumo } = props;
@@ -42,17 +44,28 @@ export function LinhaDeOrcamento(props: {
   const [texto, setTexto] = useState(emTexto(limite));
   const [erro, setErro] = useState<string>();
   /** O que já foi enviado, para Enter seguido de sair do campo não gravar duas vezes. */
-  const enviado = useRef<number | null | undefined>(limite);
-  // Um limite novo vindo de fora (cópia, outra leitura) substitui o texto do campo.
+  // Com envio anterior pendente, o limite lido pode estar velho: nenhum valor conta como enviado,
+  // e só o que a pessoa digitar é gravado.
+  const [herdouPendente] = useState(props.envioPendente);
+  const enviado = useRef<number | null | undefined>(herdouPendente ? undefined : limite);
+  const tocado = useRef(false);
+  const emVoo = useRef(0);
+  /** Há texto digitado depois do último envio. */
+  const digitado = useRef(false);
+  // Um limite novo vindo de fora (cópia, outra leitura) substitui o texto do campo,
+  // mas a resposta atrasada de um envio não (FFN-T06-CA-25).
   const [visto, setVisto] = useState(limite);
   if (visto !== limite) {
     setVisto(limite);
-    setTexto(emTexto(limite));
-    setErro(undefined);
-    enviado.current = limite;
+    if (!digitado.current && emVoo.current === 0) {
+      setTexto(emTexto(limite));
+      setErro(undefined);
+      enviado.current = limite;
+    }
   }
 
   async function salvar() {
+    if (herdouPendente && !tocado.current) return;
     const novo = texto.trim() === "" ? null : lerCentavos(texto);
     if (novo === undefined || (novo !== null && novo < 0)) {
       setErro(ERRO_LIMITE);
@@ -63,16 +76,25 @@ export function LinhaDeOrcamento(props: {
       return;
     }
     if (novo === enviado.current) {
+      // Confirmado: a resposta do envio em voo ainda precisa poder mostrar a falha.
+      digitado.current = false;
       setErro(undefined);
       return;
     }
     enviado.current = novo;
+    digitado.current = false;
+    emVoo.current += 1;
     const resultado = await props.aoSalvar(novo);
+    emVoo.current -= 1;
+    // Com envio mais novo na fila, é a resposta dele que vale.
+    if (emVoo.current > 0) return;
+    // O que ficou salvo é incerto: confirmar qualquer valor envia de novo.
+    if (resultado !== "ok") enviado.current = undefined;
+    if (digitado.current) return;
     if (resultado === "ok") {
       setErro(undefined);
       setTexto(emTexto(novo));
     } else {
-      enviado.current = limite;
       setErro(resultado === "invalido" ? ERRO_LIMITE : "Não conseguimos salvar. Tente de novo.");
     }
   }
@@ -101,7 +123,11 @@ export function LinhaDeOrcamento(props: {
           disabled={!props.editavel}
           aria-invalid={erro !== undefined}
           aria-describedby={erro !== undefined ? idErro : undefined}
-          onChange={(e) => setTexto(e.target.value)}
+          onChange={(e) => {
+            digitado.current = true;
+            tocado.current = true;
+            setTexto(e.target.value);
+          }}
           onBlur={() => void salvar()}
           onKeyDown={(e) => {
             if (e.key === "Enter") {

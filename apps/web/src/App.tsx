@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ENTRAR_COM_GOOGLE, useConsulta, useOnline, type Eu } from "./api";
 import { BotaoAjudaContextual } from "./componentes/ajuda/BotaoAjudaContextual";
 import { Aviso, Carregando } from "./componentes/Estados";
+import { LimiteDeErro } from "./componentes/LimiteDeErro";
 import { Link, useCaminho } from "./navegacao";
 import { FilaNoAparelho } from "./offline/FilaNoAparelho";
 import { artigoDaTela, itensDoMenu, Tela } from "./rotas";
@@ -104,18 +105,20 @@ export function App() {
         </nav>
         <main id="conteudo" className="mx-auto w-full max-w-5xl min-w-0 p-4">
           {adulto && <FilaNoAparelho usuarioId={usuarioId} />}
-          {emAjuda ? (
-            comAjuda ? (
-              <PaginaAjuda slug={caminho.slice("/ajuda/".length) || undefined} />
+          <LimiteDeErro caminho={caminho}>
+            {emAjuda ? (
+              comAjuda ? (
+                <PaginaAjuda slug={caminho.slice("/ajuda/".length) || undefined} />
+              ) : (
+                <>
+                  <h1 className="text-3xl">Ajuda</h1>
+                  <Aviso>A Central de Ajuda está desligada. Fale com o administrador.</Aviso>
+                </>
+              )
             ) : (
-              <>
-                <h1 className="text-3xl">Ajuda</h1>
-                <Aviso>A Central de Ajuda está desligada. Fale com o administrador.</Aviso>
-              </>
-            )
-          ) : (
-            <Tela caminho={caminho} papel={papel} usuarioId={usuarioId} comAjuda={comAjuda} />
-          )}
+              <Tela caminho={caminho} papel={papel} usuarioId={usuarioId} comAjuda={comAjuda} />
+            )}
+          </LimiteDeErro>
         </main>
       </div>
       {adulto && <AvisoDeEnvio />}
