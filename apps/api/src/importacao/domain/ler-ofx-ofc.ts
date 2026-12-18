@@ -1,0 +1,102 @@
+/** FFN-T04-CA-06 e CA-08 — leitor de OFX (SGML) e OFC, em uma varredura linear. */
+import { dataOfx, valorEmCentavos } from "./converter";
+import { finalDaConta, limparDescricao, mascararIdentificador } from "./mascarar";
+import {
+  ERRO_LAYOUT,
+  ERRO_MUITOS_LANCAMENTOS,
+  MAX_ERROS,
+  MAX_TRANSACOES,
+  type ErroDeLinha,
+  type ResultadoLeitura,
+  type TransacaoExtrato,
+} from "./transacao-extrato";
+
+/** Nome de tag maior que isso é texto solto, o que evita varrer o arquivo a cada `<`. */
+const TAMANHO_MAX_TAG = 40;
+
+interface Marca {
+  nome: string;
+  fecha: boolean;
+  fim: number;
+}
+
+function lerMarca(texto: string, inicio: number): Marca | null {
+  const limite = Math.min(texto.length, inicio + TAMANHO_MAX_TAG);
+  for (let i = inicio + 1; i < limite; i += 1) {
+    if (texto.charAt(i) !== ">") continue;
+    const dentro = texto
+      .slice(inicio + 1, i)
+      .trim()
+      .toUpperCase();
+    const fecha = dentro.startsWith("/");
+    return { nome: fecha ? dentro.slice(1) : dentro, fecha, fim: i + 1 };
+  }
+  return null;
+}
+
+class Lancamento {
+  campos = new Map<string, string>();
+  constructor(readonly linha: number) {}
+}
+
+function converter(l: Lancamento, erros: ErroDeLinha[]): TransacaoExtrato | null {
+  const data = dataOfx(l.campos.get("DTPOSTED") ?? "");
+  const valor = valorEmCentavos(l.campos.get("TRNAMT") ?? "");
+  if (data === null) erros.push({ linha: l.linha, motivo: "Data do lançamento inválida." });
+  if (valor === null) erros.push({ linha: l.linha, motivo: "Valor do lançamento inválido." });
+  if (data === null || valor === null) return null;
+  const documento = l.campos.get("CHECKNUM") ?? l.campos.get("CHKNUM") ?? "";
+  return {
+    data,
+    valorCentavos: valor,
+    descricao: limparDescricao(l.campos.get("MEMO") || l.campos.get("NAME") || ""),
+    documento: documento === "" ? null : mascararIdentificador(documento),
+    idBanco: mascararIdentificador(l.campos.get("FITID") ?? ""),
+  };
+}
+
+export function lerOfxOfc(texto: string): ResultadoLeitura {
+  const erros: ErroDeLinha[] = [];
+  const transacoes: TransacaoExtrato[] = [];
+  let atual: Lancamento | null = null;
+  let conta: string | null = null;
+  let linha = 1;
+  let ultimaPos = 0;
+
+  const fechar = () => {
+    if (atual === null) return;
+    const t = converter(atual, erros);
+    if (t) transacoes.push(t);
+    atual = null;
+  };
+
+  let i = texto.indexOf("<");
+  while (i >= 0 && erros.length < MAX_ERROS && transacoes.length <= MAX_TRANSACOES) {
+    for (let k = ultimaPos; k < i; k += 1) if (texto.charCodeAt(k) === 10) linha += 1;
+    ultimaPos = i;
+    const marca = lerMarca(texto, i);
+    if (marca === null) {
+      i = texto.indexOf("<", i + 1);
+      continue;
+    }
+    const proximo = texto.indexOf("<", marca.fim);
+    const fimValor = proximo < 0 ? texto.length : proximo;
+    if (marca.nome === "STMTTRN") {
+      fechar();
+      if (!marca.fecha) atual = new Lancamento(linha);
+    } else if (!marca.fecha) {
+      const valor = texto.slice(marca.fim, fimValor).trim();
+      if (atual !== null && !atual.campos.has(marca.nome)) atual.campos.set(marca.nome, valor);
+      if (marca.nome === "ACCTID" && conta === null) conta = finalDaConta(valor);
+    }
+    i = proximo;
+  }
+  fechar();
+
+  if (transacoes.length > MAX_TRANSACOES) {
+    return { ok: false, erros: [{ linha: 0, motivo: ERRO_MUITOS_LANCAMENTOS }] };
+  }
+  if (erros.length > 0) return { ok: false, erros };
+  if (transacoes.length === 0) return { ok: false, erros: [{ linha: 0, motivo: ERRO_LAYOUT }] };
+  return { ok: true, extrato: { finalConta: conta, transacoes } };
+}

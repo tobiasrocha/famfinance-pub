@@ -22,6 +22,10 @@ secrets/
 
 # extratos e dados reais: nunca versionar
 *.ofx
+*.ofc
+# Exceção: as fixtures inventadas dos testes (nunca extrato real; FFN-B-061)
+!apps/api/test/fixtures/extratos/*-ficticio.ofx
+!apps/api/test/fixtures/extratos/*-ficticio.ofc
 *.qfx
 apps/api/test/fixtures/extratos-reais/
 exports/
