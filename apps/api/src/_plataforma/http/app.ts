@@ -21,6 +21,7 @@ import { registrarRotasTransferencias } from "../../contas/drivers/transferencia
 import { registrarRotasAnexos } from "../../lancamentos/drivers/anexos";
 import { registrarRotasLancamentos } from "../../lancamentos/drivers/lancamentos";
 import { registrarRotasRecorrencias } from "../../lancamentos/drivers/recorrencias";
+import { registrarRotasImportacoes } from "../../importacao/drivers/importacoes";
 import { registrarRotasMetas } from "../../metas/drivers/metas";
 import { registrarRotasOrcamentos } from "../../orcamento/drivers/orcamentos";
 import { registrarRotaPainel } from "../../relatorios/drivers/painel";
@@ -92,6 +93,7 @@ export function criarApp(
   registrarRotaAuditoria(app);
   registrarRotasFlags(app);
   registrarRotasAjuda(app);
+  registrarRotasImportacoes(app);
   registrarRotasContas(app);
   registrarRotasAjustes(app);
   registrarRotasTransferencias(app);

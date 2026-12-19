@@ -296,3 +296,43 @@ export const metas = sqliteTable(
     index("idx_metas_familia").on(tabela.familiaId),
   ],
 );
+
+/** `migrations/0013_importacoes.sql` (FFN-RF-008). */
+export const importacoes = sqliteTable("importacoes", {
+  id: text("id").primaryKey(),
+  familiaId: text("familia_id").notNull(),
+  contaId: text("conta_id")
+    .notNull()
+    .references(() => contas.id),
+  banco: text("banco").notNull(),
+  formato: text("formato").notNull(),
+  arquivoR2Chave: text("arquivo_r2_chave"),
+  hashArquivo: text("hash_arquivo"),
+  status: text("status").notNull(),
+  totalLinhas: integer("total_linhas"),
+  novas: integer("novas"),
+  duplicadas: integer("duplicadas"),
+  errosJson: text("erros_json"),
+  criadaPor: text("criada_por").references(() => usuarios.id),
+  criadaEm: text("criada_em").notNull(),
+});
+
+/** `migrations/0013_importacoes.sql` (FFN-RF-009). */
+export const transacoesImportadas = sqliteTable("transacoes_importadas", {
+  id: text("id").primaryKey(),
+  familiaId: text("familia_id").notNull(),
+  importacaoId: text("importacao_id")
+    .notNull()
+    .references(() => importacoes.id),
+  contaId: text("conta_id")
+    .notNull()
+    .references(() => contas.id),
+  data: text("data").notNull(),
+  valorCentavos: integer("valor_centavos").notNull(),
+  descricao: text("descricao").notNull(),
+  idBanco: text("id_banco"),
+  chaveDuplicidade: text("chave_duplicidade").notNull(),
+  categoriaSugeridaId: text("categoria_sugerida_id"),
+  status: text("status").notNull(),
+  lancamentoId: text("lancamento_id"),
+});

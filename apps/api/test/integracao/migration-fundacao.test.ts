@@ -70,7 +70,7 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
     rmSync(persistTo, { recursive: true, force: true });
   }, 90_000);
 
-  it("cria exatamente as tabelas das migrations 0001 a 0009 (FFN-04)", () => {
+  it("cria exatamente as tabelas das migrations 0001 a 0013 (FFN-04)", () => {
     const tabelas = executeSql(
       "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != 'd1_migrations'",
     ).map((linha) => linha.name);
@@ -93,6 +93,8 @@ describe("FFN-04 — migration 0001_fundacao.sql", () => {
         "ajustes_saldo",
         "orcamentos",
         "metas",
+        "importacoes",
+        "transacoes_importadas",
       ]),
     );
   }, 90_000);

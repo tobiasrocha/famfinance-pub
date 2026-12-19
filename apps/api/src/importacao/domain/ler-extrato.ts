@@ -4,7 +4,7 @@ import { lerOfxOfc } from "./ler-ofx-ofc";
 import type { Formato, ResultadoLeitura } from "./transacao-extrato";
 
 /** A spec recusa arquivo acima de 10 MB; a checagem vem antes de decodificar. */
-const MAX_BYTES = 10 * 1024 * 1024;
+export const MAX_BYTES = 10 * 1024 * 1024;
 
 /** UTF-8 estrito; se o arquivo não for UTF-8 válido, Windows-1252 (padrão dos bancos). */
 function decodificar(bytes: Uint8Array): string {

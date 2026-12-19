@@ -70,3 +70,40 @@ describe("FFN-T04-CA-03 — falsos positivos aceitos (erra para o lado seguro)",
     expect(limparDescricao("DOC 123 456 789")).not.toContain("123");
   });
 });
+
+describe("FFN-T04-CA-03 — M1 do G3 do B-061 e limpeza da descrição (FFN-B-062)", () => {
+  it("FFN-T04-CA-03: CPF em formato misto some", () => {
+    expect(limparDescricao("PIX CPF 123 456 789-01 FULANO")).toBe("PIX CPF FULANO");
+    expect(limparDescricao("PIX 123 456 78901 FULANO")).toBe("PIX FULANO");
+    expect(limparDescricao("PIX 123.456.789 01 FULANO")).toBe("PIX FULANO");
+    expect(limparDescricao("PAGTO 12 345 678 0001 95 LOJA")).toBe("PAGTO LOJA");
+  });
+
+  it("FFN-T04-CA-03: dígitos de largura total e caracteres invisíveis não escapam", () => {
+    expect(limparDescricao("PIX １２３４５６７８９０９ FULANO")).toBe("PIX FULANO");
+    expect(limparDescricao("PIX 123\u200B456\u200B789-09 FULANO")).toBe("PIX FULANO");
+    expect(limparDescricao("PIX 123 456\u200B 78901 FULANO")).toBe("PIX FULANO");
+  });
+
+  it("FFN-T04-CA-03: remove controle de direção e NUL e corta em 200 caracteres", () => {
+    expect(limparDescricao("COMPRA\u202E LOJA\u0000 X")).toBe("COMPRA LOJA X");
+    expect(limparDescricao("A".repeat(300))).toHaveLength(200);
+    expect(Array.from(limparDescricao("😀".repeat(300)))).toHaveLength(200);
+  });
+});
+
+describe("FFN-T04-CA-03 — CPF com número vizinho (review do B-062)", () => {
+  it("FFN-T04-CA-03: CPF em grupos some mesmo com número colado antes ou depois", () => {
+    expect(limparDescricao("PIX 55 123 456 789-01 FULANO")).toBe("PIX 55 FULANO");
+    expect(limparDescricao("PIX 123 456 78901 99 FULANO")).toBe("PIX 99 FULANO");
+    expect(limparDescricao("PIX 123 456 789 - 01 FULANO")).toBe("PIX FULANO");
+    expect(limparDescricao("PIX 123 . 456 . 789 - 01 FULANO")).toBe("PIX FULANO");
+  });
+
+  it("FFN-T04-CA-03: sequência hostil de separadores é linear", () => {
+    const inicio = performance.now();
+    const saida = limparDescricao(`1 ${"- ".repeat(100_000)}2 ${". ".repeat(50_000)}3`);
+    expect(saida.length).toBeLessThanOrEqual(200);
+    expect(performance.now() - inicio).toBeLessThan(2000);
+  });
+});

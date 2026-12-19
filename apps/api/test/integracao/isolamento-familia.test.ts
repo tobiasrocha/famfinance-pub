@@ -49,6 +49,8 @@ const ROTAS_COBERTAS = [
   "POST /api/v1/lancamentos/:id/anexos",
   "GET /api/v1/anexos/:id",
   "DELETE /api/v1/anexos/:id",
+  "POST /api/v1/importacoes",
+  "GET /api/v1/importacoes/:id",
   "POST /api/v1/contas/:id/ajustes",
   "POST /api/v1/categorias",
   "PATCH /api/v1/categorias/:id",
@@ -104,6 +106,7 @@ async function fotografiaDaFamiliaA() {
     "lancamentos",
     "transferencias",
     "ajustes_saldo",
+    "importacoes",
     "orcamentos",
     "metas",
   ];
@@ -139,6 +142,7 @@ beforeEach(async () => {
       "DELETE FROM metas",
       "DELETE FROM orcamentos",
       "DELETE FROM anexos",
+      "DELETE FROM importacoes",
       "DELETE FROM ajustes_saldo",
       "DELETE FROM transferencias",
       "DELETE FROM lancamentos",
@@ -209,7 +213,7 @@ beforeEach(async () => {
     )
     .run();
   antes = await fotografiaDaFamiliaA();
-  expect(antes.map((linhas) => linhas.length)).toEqual([2, 4, 1, 1, 1, 35, 1, 1, 1, 1, 1]);
+  expect(antes.map((linhas) => linhas.length)).toEqual([2, 4, 1, 1, 1, 35, 1, 1, 1, 0, 1, 1]);
 });
 
 describe("FFN-ADR-007 — isolamento entre famílias", () => {
@@ -420,6 +424,30 @@ describe("FFN-ADR-007 — isolamento entre famílias", () => {
     expect([ver.status, excluir.status, enviar.status]).toEqual([404, 404, 404]);
     expect(await db.prepare("SELECT id FROM anexos").first()).toEqual({ id: "anexo-a" });
     expect(await fotografiaDaFamiliaA()).toEqual(antes);
+  });
+
+  it("FFN-08: adulto B não consulta nem envia importação para a família A", async () => {
+    await db
+      .prepare(
+        `INSERT INTO importacoes (id, familia_id, conta_id, banco, formato, status, criada_em)
+         VALUES ('imp-a', 'fam-a', '${CONTA_A}', 'caixa', 'ofx', 'recebida', '2026-12-07')`,
+      )
+      .run();
+    const formulario = new FormData();
+    formulario.set("banco", "caixa");
+    formulario.set("formato", "ofx");
+    formulario.set("contaId", CONTA_A);
+    formulario.set("arquivo", new File(["<OFX>"], "a.ofx"));
+
+    const ver = await pedir(ADULTO_B, "GET", "/api/v1/importacoes/imp-a");
+    const enviar = await criarApp().request(
+      "/api/v1/importacoes",
+      { method: "POST", headers: { "sec-fetch-site": "same-origin" }, body: formulario },
+      { ENVIRONMENT: "development", DEV_FAKE_USER_EMAIL: ADULTO_B, DB: db },
+    );
+
+    expect([ver.status, enviar.status]).toEqual([404, 404]);
+    expect((await db.prepare("SELECT id FROM importacoes").all()).results).toEqual([{ id: "imp-a" }]);
   });
 
   it("FFN-08: admin B não altera nem cria dentro de categoria da família A", async () => {
