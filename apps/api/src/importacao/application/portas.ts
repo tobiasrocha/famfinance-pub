@@ -21,3 +21,14 @@ export interface ArmazenamentoArquivos {
 export interface ConsultaContas {
   buscar(familiaId: string, id: string): Promise<{ arquivada: boolean } | undefined>;
 }
+
+/** Rotina do Cron (FFN-B-067): varre todas as famílias de propósito, sem filtro por `familia_id`. */
+export interface RepositorioRetencaoImportacoes {
+  /** Importações com arquivo bruto guardado e `criada_em` anterior ao corte, as mais antigas primeiro. */
+  listarComArquivoAntesDe(
+    corte: string,
+    limite: number,
+  ): Promise<{ id: string; familiaId: string; chaveR2: string }[]>;
+  /** Idempotente: só atua se a chave ainda estiver preenchida. */
+  anularChave(familiaId: string, id: string): Promise<void>;
+}

@@ -5,6 +5,9 @@
 import { fazerBackup } from "./_plataforma/backup/backup";
 import { criarApp, type AmbienteWorker } from "./_plataforma/http/app";
 import { registrarRotina } from "./_plataforma/observabilidade/logger";
+import { criarArmazenamentoR2 } from "./importacao/adapters/armazenamento-r2";
+import { criarRepositorioRetencaoImportacoes } from "./importacao/adapters/repositorio-retencao-importacoes-d1";
+import { apagarArquivosAntigos } from "./importacao/application/apagar-arquivos-antigos";
 import { criarRepositorioRetencaoAcesso } from "./administracao/adapters/repositorio-retencao-acesso";
 import { limparSolicitacoesAcessoAntigas } from "./administracao/application/limpar-solicitacoes-acesso-antigas";
 import { gerarRecorrencias } from "./lancamentos/drivers/recorrencias";
@@ -28,14 +31,25 @@ export default {
           return gerarRecorrencias(env.DB);
         });
       } finally {
-        await registrarRotina("retencao_acesso", async () => {
-          if (!env.DB) throw new Error();
-          const apagados = await limparSolicitacoesAcessoAntigas(
-            criarRepositorioRetencaoAcesso(env.DB),
-            () => new Date(),
-          );
-          return { apagados };
-        });
+        try {
+          await registrarRotina("retencao_acesso", async () => {
+            if (!env.DB) throw new Error();
+            const apagados = await limparSolicitacoesAcessoAntigas(
+              criarRepositorioRetencaoAcesso(env.DB),
+              () => new Date(),
+            );
+            return { apagados };
+          });
+        } finally {
+          await registrarRotina("retencao_importacoes", async () => {
+            if (!env.DB || !env.ARQUIVOS) throw new Error();
+            return apagarArquivosAntigos(
+              criarRepositorioRetencaoImportacoes(env.DB),
+              criarArmazenamentoR2(env.ARQUIVOS),
+              new Date(),
+            );
+          });
+        }
       }
     }
   },
