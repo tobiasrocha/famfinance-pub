@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.38.0...v0.39.0) (2026-12-19)
+
+
+### Features
+
+* **importacao:** receber e guardar o arquivo da importacao (FFN-B-062) ([7e22852](https://github.com/tobiasrocha/famfinance-pub/commit/7e22852668623d5676d29b7348a11fd0ea4ba9f3))
+* **importacao:** receber e guardar o arquivo da importacao (FFN-B-062) ([97ed832](https://github.com/tobiasrocha/famfinance-pub/commit/97ed8320a374a19101367ed3b0bcbd0167160810))
+
 ## [0.38.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.37.2...v0.38.0) (2026-12-18)
 
 
