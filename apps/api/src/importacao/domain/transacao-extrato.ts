@@ -35,3 +35,6 @@ export const MAX_ERROS = 100;
 /** Teto de lançamentos por arquivo; acima disso o arquivo é recusado. */
 export const MAX_TRANSACOES = 50_000;
 export const ERRO_MUITOS_LANCAMENTOS = "Arquivo com mais de 50 mil lançamentos.";
+
+/** Teto da descrição guardada, igual ao do lançamento manual. */
+export const MAX_DESCRICAO = 200;
