@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.41.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.40.0...v0.41.0) (2026-12-20)
+
+
+### Features
+
+* **importacao:** mascarar CPF em todos os formatos e limitar importacoes por familia (FFN-B-068) ([052c881](https://github.com/tobiasrocha/famfinance-pub/commit/052c881fec4b96ab2c5553661991ebc6e0be2ade))
+* **importacao:** mascarar CPF em todos os formatos e limitar importacoes por familia (FFN-B-068) ([6628ff5](https://github.com/tobiasrocha/famfinance-pub/commit/6628ff505af71205c37bc8c25283e08f3d8dfebe))
+
 ## [0.40.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.39.0...v0.40.0) (2026-12-20)
 
 
