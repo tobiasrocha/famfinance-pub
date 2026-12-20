@@ -237,3 +237,72 @@ describe("FFN-T04-CA-14 — consulta", () => {
     expect(corpo).toMatchObject({ status: "erro", totalLinhas: 3, erros: [{ linha: 2, motivo: "Data inválida." }] });
   });
 });
+
+describe("FFN-T04-CA-19 — limite por família (FFN-B-068)", () => {
+  const inserir = (id: string, familia: string, status: string, criadaEm: string) =>
+    db
+      .prepare(
+        `INSERT INTO importacoes (id, familia_id, conta_id, banco, formato, arquivo_r2_chave, hash_arquivo, status, criada_por, criada_em)
+         VALUES (?, ?, ?, 'caixa', 'ofx', ?, 'h', ?, 'u-adulto', ?)`,
+      )
+      .bind(id, familia, familia === "fam-a" ? "c1" : "c-b", `extratos/${familia}/${id}`, status, criadaEm);
+  const recente = () => new Date(Date.now() - 60_000).toISOString();
+  const antiga = () => new Date(Date.now() - 25 * 3_600_000).toISOString();
+
+  it("FFN-T04-CA-19: o 4º envio com 3 em andamento recebe 429 limite, sem objeto no R2 nem linha nova", async () => {
+    await db.batch(["i1", "i2", "i3"].map((id, n) => inserir(id, "fam-a", n === 0 ? "processando" : "recebida", recente())));
+    const resposta = await enviar();
+    expect(resposta.status).toBe(429);
+    expect(await resposta.json()).toMatchObject({ codigo: "limite" });
+    expect(await guardados()).toEqual([]);
+    expect(await linhas("SELECT id FROM importacoes")).toHaveLength(3);
+  });
+
+  it("FFN-T04-CA-19: o 21º envio em 24 h recebe 429 mesmo com todas concluídas", async () => {
+    await db.batch(Array.from({ length: 20 }, (_, n) => inserir(`c${n}`, "fam-a", "concluida", recente())));
+    expect((await enviar()).status).toBe(429);
+    expect(await guardados()).toEqual([]);
+  });
+
+  it("FFN-T04-CA-19: concluídas e com erro não contam como em andamento; 2 em andamento ainda passam", async () => {
+    await db.batch([
+      inserir("i1", "fam-a", "concluida", recente()),
+      inserir("i2", "fam-a", "erro", recente()),
+      inserir("i3", "fam-a", "concluida", recente()),
+      inserir("i4", "fam-a", "recebida", recente()),
+      inserir("i5", "fam-a", "processando", recente()),
+    ]);
+    expect((await enviar()).status).toBe(202);
+  });
+
+  it("FFN-T04-CA-19: 19 em 24 h ainda passam, a 20ª já recebe 429", async () => {
+    await db.batch(Array.from({ length: 19 }, (_, n) => inserir(`c${n}`, "fam-a", "concluida", recente())));
+    expect((await enviar()).status).toBe(202);
+    expect((await enviar()).status).toBe(429);
+  });
+
+  it("FFN-T04-CA-19: o limite de uma família não afeta outra", async () => {
+    await db.batch(["i1", "i2", "i3"].map((id) => inserir(id, "fam-a", "recebida", recente())));
+    const formulario = new FormData();
+    formulario.set("banco", "caixa");
+    formulario.set("formato", "ofx");
+    formulario.set("contaId", "c-b");
+    formulario.set("arquivo", new File([new Uint8Array(OFX)], "a.ofx"));
+    const resposta = await pedir(
+      "/importacoes",
+      { method: "POST", headers: { "sec-fetch-site": "same-origin" }, body: formulario },
+      ADULTO_B,
+    );
+    expect(resposta.status).toBe(202);
+  });
+
+  it("FFN-T04-CA-19: importação com mais de 24 h não conta", async () => {
+    await db.batch(["i1", "i2", "i3"].map((id) => inserir(id, "fam-a", "recebida", antiga())));
+    expect((await enviar()).status).toBe(202);
+  });
+
+  it("FFN-T04-CA-19: filho continua recebendo 403, não 429", async () => {
+    await db.batch(["i1", "i2", "i3"].map((id) => inserir(id, "fam-a", "recebida", recente())));
+    expect((await enviar({ como: FILHO })).status).toBe(403);
+  });
+});
