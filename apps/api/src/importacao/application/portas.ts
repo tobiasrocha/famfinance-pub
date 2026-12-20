@@ -10,6 +10,8 @@ export interface NovaImportacao extends ResumoImportacao {
 export interface RepositorioImportacoes {
   criar(familiaId: string, nova: NovaImportacao, agora: string): Promise<void>;
   buscar(familiaId: string, id: string): Promise<ImportacaoConsultada | undefined>;
+  /** Importações criadas desde `desde` (ISO); `emAndamento` são as "recebida" ou "processando" entre elas. */
+  contarRecentes(familiaId: string, desde: string): Promise<{ emAndamento: number; ultimas24h: number }>;
 }
 
 export interface ArmazenamentoArquivos {

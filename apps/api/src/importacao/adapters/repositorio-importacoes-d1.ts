@@ -1,5 +1,5 @@
 /** Adaptador D1/Drizzle; sempre filtra por `familia_id` (FFN-ADR-007). */
-import { and, eq } from "drizzle-orm";
+import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
 import { importacoes } from "../../../drizzle/schema";
@@ -39,6 +39,18 @@ export function criarRepositorioImportacoes(d1: D1Database): RepositorioImportac
         criadaPor: nova.criadaPor,
         criadaEm: agora,
       });
+    },
+
+    async contarRecentes(familiaId, desde) {
+      const linha = await db
+        .select({
+          total: sql<number>`count(*)`,
+          emAndamento: sql<number>`coalesce(sum(${inArray(importacoes.status, ["recebida", "processando"])}), 0)`,
+        })
+        .from(importacoes)
+        .where(and(eq(importacoes.familiaId, familiaId), gte(importacoes.criadaEm, desde)))
+        .get();
+      return { emAndamento: Number(linha?.emAndamento ?? 0), ultimas24h: Number(linha?.total ?? 0) };
     },
 
     async buscar(familiaId, id) {

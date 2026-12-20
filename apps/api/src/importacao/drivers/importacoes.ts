@@ -12,6 +12,7 @@ import { criarArmazenamentoR2 } from "../adapters/armazenamento-r2";
 import { criarRepositorioImportacoes } from "../adapters/repositorio-importacoes-d1";
 import { consultarImportacao } from "../application/consultar-importacao";
 import { receberImportacao } from "../application/receber-importacao";
+import { verificarLimite } from "../application/verificar-limite";
 import { MAX_BYTES } from "../domain/ler-extrato";
 
 // A folga é para o envelope do formulário; o arquivo é conferido no caso de uso.
@@ -34,6 +35,8 @@ export function registrarRotasImportacoes(app: Hono<AmbienteApp>): void {
       c.req.header("sec-fetch-site") === "same-origin" ||
       c.req.header("origin") === new URL(c.req.url).origin;
     if (!mesmaOrigem) return problema(403);
+    // Antes do corpo: nada é lido, guardado nem gravado acima do limite (FFN-T04-CA-19).
+    await verificarLimite(c.get("identidade"), { importacoes: importacoes(c) });
     const corpo: Record<string, unknown> = await c.req.parseBody().catch(() => ({}));
     const { arquivo } = corpo;
     const banco = texto(corpo.banco);

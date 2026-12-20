@@ -107,3 +107,30 @@ describe("FFN-T04-CA-03 — CPF com número vizinho (review do B-062)", () => {
     expect(performance.now() - inicio).toBeLessThan(2000);
   });
 });
+
+describe("FFN-T04-CA-18 — CPF em qualquer formato não é gravado (FFN-B-068)", () => {
+  it.each([
+    ["PIX CPF:123 456 789 01 FULANO", "PIX CPF FULANO"],
+    ["PIX 123 456 789/01 FULANO", "PIX FULANO"],
+    ["PIX 123_456_789_01 FULANO", "PIX FULANO"],
+    ["PIX 123,456,789,01 FULANO", "PIX FULANO"],
+    ["PIX ***.456.789-** FULANO", "PIX FULANO"],
+    ["PIX CPF***.456.789-** FULANO", "PIX CPF FULANO"],
+  ])("FFN-T04-CA-18: %s", (entrada, esperado) => {
+    const saida = limparDescricao(entrada);
+    expect(saida).toBe(esperado);
+    expect(saida).not.toMatch(/456|789/);
+  });
+
+  it("FFN-T04-CA-18: valor, data, número curto e cartão com asteriscos ficam", () => {
+    expect(limparDescricao("COMPRA R$ 1.234,56 LOJA")).toBe("COMPRA R$ 1.234,56 LOJA");
+    expect(limparDescricao("PAGTO 2026-12-19")).toBe("PAGTO 2026-12-19");
+    expect(limparDescricao("PIX 4 PARCELAS")).toBe("PIX 4 PARCELAS");
+    expect(limparDescricao("ID 12345 LOJA")).toBe("ID 12345 LOJA");
+    expect(limparDescricao("CARTAO ****1234 LOJA")).toBe("CARTAO ****1234 LOJA");
+  });
+
+  it("FFN-T04-CA-18: data seguida de valor com vírgula não é tomada por CPF", () => {
+    expect(limparDescricao("PAGTO 2026-12-19 1.234,56")).toBe("PAGTO 2026-12-19 1.234,56");
+  });
+});

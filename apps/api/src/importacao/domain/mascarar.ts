@@ -73,12 +73,18 @@ function mascararGrupos(tokens: string[]): string[] {
   return saida;
 }
 
-/** Token só de dígitos, `.` e `-` (inclui o "-" solto entre grupos); `digitos` pode ser 0. */
+/** Fim de CPF escrito "789/01"; "/" em outro formato (data) não conta, para não juntar data e valor. */
+const FIM_COM_BARRA = /^\d{3}\/\d{2}$/;
+
+/** Token só de dígitos, `.`, `-` e `,` (inclui o "-" solto entre grupos) ou "789/01"; `digitos` pode ser 0. */
 function contarDigitosDeDocumento(token: string): number | null {
+  const sem = FIM_COM_BARRA.test(token) ? token.replace("/", "") : token;
+  // Valor com vírgula decimal ("1.234,56") tem uma só; CPF "123,456,789,01" tem várias.
+  const virgulasDeValor = sem.split(",").length === 2;
   let digitos = 0;
-  for (const c of token) {
+  for (const c of sem) {
     if (ehDigito(c)) digitos += 1;
-    else if (c !== "." && c !== "-") return null;
+    else if (c !== "." && c !== "-" && (c !== "," || virgulasDeValor)) return null;
   }
   return digitos;
 }
@@ -105,7 +111,7 @@ function removerDocumentosEmGrupos(tokens: string[]): string[] {
         digitos += n;
         if (n > 0) comDigitos += 1;
         if (digitos > 14) break;
-        if (n > 0 && comDigitos >= 2 && (digitos === 11 || digitos === 14)) fim = k + 1;
+        if (n > 0 && comDigitos >= 1 && (digitos === 11 || digitos === 14)) fim = k + 1;
       }
     }
     if (fim > 0) {
@@ -118,17 +124,34 @@ function removerDocumentosEmGrupos(tokens: string[]): string[] {
   return saida;
 }
 
+/** CPF parcial ("***.456.789-**"): token de `*`, dígitos e pontuação com 5+ dígitos some inteiro. */
+function removerParciaisComAsterisco(tokens: string[]): string[] {
+  return tokens.filter((token) => {
+    if (!token.includes("*")) return true;
+    let digitos = 0;
+    for (const c of token) {
+      if (ehDigito(c)) digitos += 1;
+      else if (c !== "*" && !PONTUACAO.includes(c)) return true;
+    }
+    return digitos < 5;
+  });
+}
+
 /** Sem caracteres invisíveis (Cf), de controle (Cc) nem formas de largura total que escondem dígitos. */
 function normalizar(texto: string): string {
   return texto
     .normalize("NFKC")
     .replace(/\p{Cf}/gu, "")
-    .replace(/\p{Cc}/gu, " ");
+    .replace(/\p{Cc}/gu, " ")
+    .replace(/[:_]/g, " ")
+    .replace(/(\p{L})(?=[\d*])/gu, "$1 ");
 }
 
 /** Varredura única, linear: troca cada trecho numérico (dígitos, `.`, `-`, `/`) conforme o tamanho. */
 export function limparDescricao(bruto: string): string {
-  const texto = removerDocumentosEmGrupos(normalizar(bruto).split(/\s+/).filter(Boolean)).join(" ");
+  const texto = removerDocumentosEmGrupos(
+    removerParciaisComAsterisco(normalizar(bruto).split(/\s+/).filter(Boolean)),
+  ).join(" ");
   let saida = "";
   let i = 0;
   while (i < texto.length) {

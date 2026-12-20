@@ -22,6 +22,7 @@ function dependencias(falhar: boolean, apagarFalha = false) {
       importacoes: {
         criar: () => (falhar ? Promise.reject(new Error("D1 fora do ar")) : Promise.resolve()),
         buscar: () => Promise.resolve(undefined),
+        contarRecentes: () => Promise.resolve({ emAndamento: 0, ultimas24h: 0 }),
       },
     },
   };
