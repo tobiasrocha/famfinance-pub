@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.40.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.39.0...v0.40.0) (2026-12-20)
+
+
+### Features
+
+* **importacao:** apagar o arquivo bruto da importacao apos 13 meses … ([31b4c8b](https://github.com/tobiasrocha/famfinance-pub/commit/31b4c8b848d3e6a0d4c7249c4fdf424e4628b308))
+* **importacao:** apagar o arquivo bruto da importacao apos 13 meses (FFN-B-067) ([ea6a90e](https://github.com/tobiasrocha/famfinance-pub/commit/ea6a90e27454aefae9bf4fc5c242a8df629bdf34))
+
 ## [0.39.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.38.0...v0.39.0) (2026-12-19)
 
 
