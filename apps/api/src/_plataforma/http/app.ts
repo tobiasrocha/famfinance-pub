@@ -50,7 +50,7 @@ export interface AmbienteWorker {
   DEV_FAKE_METODO_LOGIN?: string;
   DB?: D1Database;
   ARQUIVOS?: R2Bucket;
-  FILA_IMPORTACOES?: unknown;
+  FILA_IMPORTACOES?: Queue;
   FILA_NOTIFICACOES?: unknown;
   ASSETS?: unknown;
 }

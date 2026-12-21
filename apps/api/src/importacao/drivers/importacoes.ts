@@ -9,10 +9,12 @@ import { problema } from "../../_plataforma/erros/problema";
 import type { AmbienteApp } from "../../_plataforma/http/app";
 import { criarConsultaContas } from "../../contas";
 import { criarArmazenamentoR2 } from "../adapters/armazenamento-r2";
+import { criarFilaImportacoes } from "../adapters/fila-importacoes";
 import { criarRepositorioImportacoes } from "../adapters/repositorio-importacoes-d1";
 import { consultarImportacao } from "../application/consultar-importacao";
 import { receberImportacao } from "../application/receber-importacao";
 import { verificarLimite } from "../application/verificar-limite";
+import type { MensagemImportacao } from "../domain/importacao";
 import { MAX_BYTES } from "../domain/ler-extrato";
 
 // A folga é para o envelope do formulário; o arquivo é conferido no caso de uso.
@@ -23,7 +25,7 @@ const limite = bodyLimit({
 
 const texto = (valor: unknown): string | undefined => (typeof valor === "string" ? valor : undefined);
 
-// O middleware de autenticação já exigiu o D1; o R2 é declarado no wrangler.toml.
+// O middleware de autenticação já exigiu o D1; o R2 e a fila são declarados no wrangler.toml.
 const importacoes = (c: Context<AmbienteApp>) => criarRepositorioImportacoes(c.env.DB as D1Database);
 
 export function registrarRotasImportacoes(app: Hono<AmbienteApp>): void {
@@ -56,6 +58,7 @@ export function registrarRotasImportacoes(app: Hono<AmbienteApp>): void {
         importacoes: importacoes(c),
         arquivos: criarArmazenamentoR2(c.env.ARQUIVOS as R2Bucket),
         contas: criarConsultaContas(c.env.DB as D1Database),
+        fila: criarFilaImportacoes(c.env.FILA_IMPORTACOES as Queue<MensagemImportacao>),
       },
     );
     return c.json({ id, status }, 202);

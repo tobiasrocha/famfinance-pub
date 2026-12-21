@@ -66,9 +66,14 @@ describe("FFN-15-CA-02 — modelo sem valor real", () => {
 });
 
 describe("FFN-15-CA-04 — estrutura igual à de produção", () => {
-  it("FFN-15-CA-04: um cron diário, sem consumidor de fila (FFN-ADR-002)", () => {
+  it("FFN-15-CA-04: um cron diário e um só consumidor de fila, o de importacoes (FFN-ADR-002)", () => {
     expect(semComentarios).toContain('crons = ["0 6 * * *"]');
-    expect(semComentarios).not.toContain("queues.consumers");
+    expect(semComentarios.match(/\[\[queues\.consumers\]\]/g)).toHaveLength(1);
+    const consumidor = /\[\[queues\.consumers\]\]\n([\s\S]*?)(?=\n\[|$)/.exec(semComentarios)?.[1] ?? "";
+    expect(consumidor).toContain('queue = "importacoes"');
+    expect(consumidor).toContain("max_batch_size = 1");
+    expect(consumidor).toContain("max_retries = 3");
+    expect(consumidor).toContain('dead_letter_queue = "importacoes-mortas"');
   });
 
   it("FFN-15-CA-04: o administrador só entra por Google (`exigir`) e a produção é a do modelo", () => {

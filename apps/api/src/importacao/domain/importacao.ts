@@ -1,5 +1,16 @@
 /** Tipos do envio e da consulta de importações (FFN-B-062). Domínio puro. */
-import type { ErroDeLinha, Formato } from "./transacao-extrato";
+import type { ErroDeLinha, Formato, TransacaoExtrato } from "./transacao-extrato";
+
+/** O que a fila carrega: só ids, nenhum dado pessoal. */
+export interface MensagemImportacao {
+  importacaoId: string;
+  familiaId: string;
+}
+
+/** Transação lida do arquivo, com a chave que a distingue das já importadas. */
+export interface LinhaImportada extends TransacaoExtrato {
+  chave: string;
+}
 
 export type StatusImportacao = "recebida" | "processando" | "concluida" | "erro";
 

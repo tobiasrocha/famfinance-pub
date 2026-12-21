@@ -67,6 +67,11 @@ export async function registrarRotina(
   }
 }
 
+/** FFN-B-066: só o desfecho e a duração; sem ids de importação, de família nem de arquivo. */
+export function registrarProcessamentoImportacao(resultado: string, duracaoMs: number): void {
+  console.log(JSON.stringify({ rotina: "processar_importacao", resultado, duracao_ms: duracaoMs }));
+}
+
 /** Só as contagens do lote: nunca `clientId` nem conteúdo. O total mede a fila. */
 export function registrarSincronizacao(requestId: string, itens: { resultado: string }[]): void {
   const quantos = (resultado: string) => itens.filter((i) => i.resultado === resultado).length;

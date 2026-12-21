@@ -1,12 +1,13 @@
 /**
  * Ponto de entrada do Worker. Entrypoints do inventário fechado (FFN-ADR-002):
- * API e assets (`fetch`) e o Cron diário (`scheduled`). Filas ainda sem uso.
+ * API e assets (`fetch`), o Cron diário (`scheduled`) e o consumidor da fila de importações (`queue`).
  */
 import { fazerBackup } from "./_plataforma/backup/backup";
 import { criarApp, type AmbienteWorker } from "./_plataforma/http/app";
 import { registrarRotina } from "./_plataforma/observabilidade/logger";
 import { criarArmazenamentoR2 } from "./importacao/adapters/armazenamento-r2";
 import { criarRepositorioRetencaoImportacoes } from "./importacao/adapters/repositorio-retencao-importacoes-d1";
+import { consumirFilaImportacoes } from "./importacao/drivers/consumidor-fila";
 import { apagarArquivosAntigos } from "./importacao/application/apagar-arquivos-antigos";
 import { criarRepositorioRetencaoAcesso } from "./administracao/adapters/repositorio-retencao-acesso";
 import { limparSolicitacoesAcessoAntigas } from "./administracao/application/limpar-solicitacoes-acesso-antigas";
@@ -16,6 +17,9 @@ const app = criarApp();
 
 export default {
   fetch: app.fetch,
+  async queue(lote: MessageBatch<unknown>, env: AmbienteWorker): Promise<void> {
+    await consumirFilaImportacoes(lote, env);
+  },
   // O primeiro argumento descreve o agendamento; há um só, então não é usado.
   async scheduled(_controle: unknown, env: AmbienteWorker): Promise<void> {
     try {

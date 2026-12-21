@@ -12,7 +12,14 @@ const OFX = new TextEncoder().encode("OFXHEADER:100\n<OFX>\n<STMTTRN>\n<TRNAMT>-
 
 let db: D1Database;
 let arquivos: R2Bucket;
+let enfileiradas: unknown[] = [];
+let filaIndisponivel = false;
 let encerrar: () => Promise<void>;
+
+const filaFalsa = () => ({
+  send: (mensagem: unknown) =>
+    filaIndisponivel ? Promise.reject(new Error("fila fora do ar")) : Promise.resolve(void enfileiradas.push(mensagem)),
+});
 
 const pedir = (caminho: string, init: RequestInit = {}, como = ADULTO) =>
   criarApp().request(`/api/v1${caminho}`, init, {
@@ -20,6 +27,7 @@ const pedir = (caminho: string, init: RequestInit = {}, como = ADULTO) =>
     DEV_FAKE_USER_EMAIL: como,
     DB: db,
     ARQUIVOS: arquivos,
+    FILA_IMPORTACOES: filaFalsa(),
   });
 
 interface Envio {
@@ -62,6 +70,8 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
+  enfileiradas = [];
+  filaIndisponivel = false;
   for (const chave of await guardados()) await arquivos.delete(chave);
   const usuario = (id: string, familia: string, email: string, papel: string) =>
     `INSERT INTO usuarios VALUES ('${id}', '${familia}', '${id}', '${email}', '${papel}', 1, '2026-01-01')`;
@@ -92,6 +102,7 @@ describe("FFN-T04-CA-10 — receber e guardar", () => {
     const { id, status } = (await resposta.json()) as { id: string; status: string };
     expect(status).toBe("recebida");
     expect(await guardados()).toEqual([`extratos/fam-a/${id}`]);
+    expect(enfileiradas).toEqual([{ importacaoId: id, familiaId: "fam-a" }]);
     const [linha] = await linhas("SELECT * FROM importacoes");
     expect(linha).toMatchObject({
       id,
@@ -304,5 +315,37 @@ describe("FFN-T04-CA-19 — limite por família (FFN-B-068)", () => {
   it("FFN-T04-CA-19: filho continua recebendo 403, não 429", async () => {
     await db.batch(["i1", "i2", "i3"].map((id) => inserir(id, "fam-a", "recebida", recente())));
     expect((await enviar({ como: FILHO })).status).toBe(403);
+  });
+});
+
+describe("FFN-T04-CA-21 — envios simultâneos (FFN-B-066)", () => {
+  it("FFN-T04-CA-21: com 2 em andamento, 3 envios ao mesmo tempo aceitam 1 e recusam 2 com 429", async () => {
+    const agora = new Date(Date.now() - 60_000).toISOString();
+    await db.batch(
+      ["i1", "i2"].map((id) =>
+        db
+          .prepare(
+            `INSERT INTO importacoes (id, familia_id, conta_id, banco, formato, arquivo_r2_chave, hash_arquivo, status, criada_por, criada_em)
+             VALUES (?, 'fam-a', 'c1', 'caixa', 'ofx', ?, 'h', 'recebida', 'u-adulto', ?)`,
+          )
+          .bind(id, `extratos/fam-a/${id}`, agora),
+      ),
+    );
+    const respostas = await Promise.all([enviar(), enviar(), enviar()]);
+    const status = respostas.map((r) => r.status).sort();
+    expect(status).toEqual([202, 429, 429]);
+    expect(await linhas("SELECT id FROM importacoes")).toHaveLength(3);
+    expect(await guardados()).toHaveLength(1);
+  });
+});
+
+describe("FFN-T04-CA-20 — fila indisponível (FFN-B-066)", () => {
+  it("FFN-T04-CA-20: a fila falha, a resposta é 500 (erro interno) e nada fica guardado", async () => {
+    filaIndisponivel = true;
+    const resposta = await enviar();
+    expect(resposta.status).toBe(500);
+    expect(await resposta.json()).toMatchObject({ status: 500, title: "Erro interno" });
+    expect(await guardados()).toEqual([]);
+    expect(await linhas("SELECT id FROM importacoes")).toEqual([]);
   });
 });

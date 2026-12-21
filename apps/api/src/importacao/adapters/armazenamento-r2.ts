@@ -9,5 +9,9 @@ export function criarArmazenamentoR2(balde: R2Bucket): ArmazenamentoArquivos {
     async apagar(chave) {
       await balde.delete(chave);
     },
+    async ler(chave) {
+      const objeto = await balde.get(chave);
+      return objeto ? new Uint8Array(await objeto.arrayBuffer()) : null;
+    },
   };
 }
