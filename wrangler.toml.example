@@ -52,8 +52,13 @@ queue = "notificacoes"
 [triggers]
 crons = ["0 6 * * *"]
 
-# [[queues.consumers]] fica de fora até existir um handler queue() real: FFN-ADR-002
-# trata entrypoint sem uso real como vulnerabilidade.
+# Único consumidor de fila: o handler queue() processa as importações (FFN-B-066).
+# A fila de mortas `importacoes-mortas` precisa existir antes do deploy; não tem consumidor.
+[[queues.consumers]]
+queue = "importacoes"
+max_batch_size = 1
+max_retries = 3
+dead_letter_queue = "importacoes-mortas"
 
 [observability]
 enabled = true

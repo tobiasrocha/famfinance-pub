@@ -2,11 +2,9 @@
 import { FalhaDeRegra } from "@famfinance/core";
 
 import { exigirAdulto, type Identidade } from "../../_plataforma/auth/identidade";
-import { limiteExcedido } from "../domain/limite";
+import { JANELA_MS, limiteExcedido } from "../domain/limite";
 
 import type { RepositorioImportacoes } from "./portas";
-
-const JANELA_MS = 24 * 60 * 60 * 1000;
 
 export async function verificarLimite(
   identidade: Identidade,

@@ -1,10 +1,12 @@
 /** Adaptador D1/Drizzle; sempre filtra por `familia_id` (FFN-ADR-007). */
+import { FalhaDeRegra } from "@famfinance/core";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
 import { importacoes } from "../../../drizzle/schema";
 import type { RepositorioImportacoes } from "../application/portas";
 import type { StatusImportacao } from "../domain/importacao";
+import { JANELA_MS, LIMITE_EM_ANDAMENTO, LIMITE_POR_24H } from "../domain/limite";
 import type { ErroDeLinha } from "../domain/transacao-extrato";
 
 /** Só `linha` e `motivo` saem; qualquer outro campo do JSON guardado é ignorado. */
@@ -27,18 +29,26 @@ export function criarRepositorioImportacoes(d1: D1Database): RepositorioImportac
   const db = drizzle(d1);
   return {
     async criar(familiaId, nova, agora) {
-      await db.insert(importacoes).values({
-        id: nova.id,
-        familiaId,
-        contaId: nova.contaId,
-        banco: nova.banco,
-        formato: nova.formato,
-        arquivoR2Chave: nova.chaveR2,
-        hashArquivo: nova.hashArquivo,
-        status: nova.status,
-        criadaPor: nova.criadaPor,
-        criadaEm: agora,
-      });
+      const desde = new Date(new Date(agora).getTime() - JANELA_MS).toISOString();
+      // O D1 tem um só escritor: o INSERT condicional confere o limite e grava sem brecha entre os dois.
+      const resultado = await d1
+        .prepare(
+          `INSERT INTO importacoes (id, familia_id, conta_id, banco, formato, arquivo_r2_chave, hash_arquivo, status, criada_por, criada_em)
+           SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10
+           WHERE (SELECT count(*) FROM importacoes WHERE familia_id = ?2 AND criada_em >= ?11
+                    AND status IN ('recebida', 'processando')) < ?12
+             AND (SELECT count(*) FROM importacoes WHERE familia_id = ?2 AND criada_em >= ?11) < ?13`,
+        )
+        .bind(
+          nova.id, familiaId, nova.contaId, nova.banco, nova.formato, nova.chaveR2,
+          nova.hashArquivo, nova.status, nova.criadaPor, agora, desde, LIMITE_EM_ANDAMENTO, LIMITE_POR_24H,
+        )
+        .run();
+      if (resultado.meta.changes === 0) throw new FalhaDeRegra("limite");
+    },
+
+    async apagar(familiaId, id) {
+      await db.delete(importacoes).where(and(eq(importacoes.familiaId, familiaId), eq(importacoes.id, id)));
     },
 
     async contarRecentes(familiaId, desde) {

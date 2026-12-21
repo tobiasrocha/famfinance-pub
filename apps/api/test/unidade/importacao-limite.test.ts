@@ -25,6 +25,7 @@ describe("FFN-T04-CA-19 — verificarLimite", () => {
       deps: {
         importacoes: {
           criar: () => Promise.resolve(),
+          apagar: () => Promise.resolve(),
           buscar: () => Promise.resolve(undefined),
           contarRecentes: (familiaId: string, desde: string) => {
             chamadas.push([familiaId, desde]);
