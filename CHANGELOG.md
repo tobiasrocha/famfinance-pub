@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.42.1](https://github.com/tobiasrocha/famfinance-pub/compare/v0.42.0...v0.42.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **importacao:** mascarar CPF com separadores incomuns e parciais com x ou bolinha (FFN-B-069) ([f92f01f](https://github.com/tobiasrocha/famfinance-pub/commit/f92f01f71afffabf65bbe9a70b288032317f5626))
+* **importacao:** mascarar CPF com separadores incomuns e parciais com x ou bolinha (FFN-B-069) ([9195bdf](https://github.com/tobiasrocha/famfinance-pub/commit/9195bdf050866efacd36702a47e363ac1093b65d))
+
 ## [0.42.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.41.0...v0.42.0) (2026-12-21)
 
 
