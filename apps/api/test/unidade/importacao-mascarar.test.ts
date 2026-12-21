@@ -134,3 +134,74 @@ describe("FFN-T04-CA-18 — CPF em qualquer formato não é gravado (FFN-B-068)"
     expect(limparDescricao("PAGTO 2026-12-19 1.234,56")).toBe("PAGTO 2026-12-19 1.234,56");
   });
 });
+
+describe("FFN-T04-CA-22 — separadores incomuns e parciais com x ou bolinha (FFN-B-069)", () => {
+  it.each([
+    ["travessão", "PIX 123—456—789—01 FULANO"],
+    ["meia-risca", "PIX 123.456.789–01 FULANO"],
+    ["sinal de menos", "PIX 123.456.789−01 FULANO"],
+    ["apóstrofo", "PIX 123'456'789'01 FULANO"],
+    ["apóstrofo tipográfico", "PIX 123’456’789’01 FULANO"],
+    ["mais", "PIX 123+456+789+01 FULANO"],
+    ["barra vertical", "PIX 123|456|789|01 FULANO"],
+    ["barra invertida", "PIX 123\\456\\789\\01 FULANO"],
+    ["vírgula e ponto misturados", "PIX 123.456,789.01 FULANO"],
+    ["vírgula e ponto trocados", "PIX 123,456.789-01 FULANO"],
+    ["parcial com xxx", "PIX xxx.456.789-xx FULANO"],
+    ["parcial com XXX", "PIX XXX.456.789-XX FULANO"],
+    ["parcial com bolinhas", "PIX •••.456.789-•• FULANO"],
+  ])("FFN-T04-CA-22: %s", (_caso, entrada) => {
+    const saida = limparDescricao(entrada);
+    expect(saida).toBe("PIX FULANO");
+    expect(saida).not.toMatch(/456|789/);
+  });
+
+  it("FFN-T04-CA-22: valor, data, parcela e texto com x, ponto e vírgula seguem intactos", () => {
+    expect(limparDescricao("PARC 01/12 R$ 99,90 LOJA")).toBe("PARC 01/12 R$ 99,90 LOJA");
+    expect(limparDescricao("LOJA; FILIAL 2026-12-19")).toBe("LOJA; FILIAL 2026-12-19");
+    expect(limparDescricao("COMPRA XXX LOJA 12")).toBe("COMPRA XXX LOJA 12");
+    expect(limparDescricao("CARTAO ****1234 LOJA")).toBe("CARTAO ****1234 LOJA");
+    expect(limparDescricao("PAGTO 2026-12-19 1.234,56")).toBe("PAGTO 2026-12-19 1.234,56");
+  });
+});
+
+describe("FFN-T04-CA-22 — correções do /review da B-069 (ciclo 1)", () => {
+  it.each([
+    ["vírgula depois de cada grupo", "PIX 123, 456, 789, 01 FULANO", "PIX FULANO"],
+    ["vírgula depois do CPF", "PIX CPF 123 456 789 01, FULANO", "PIX CPF FULANO"],
+    ["vírgula depois do CPF com traço", "NOME, CPF 123 456 789-01, VALOR", "NOME, CPF VALOR"],
+    ["vírgula num grupo", "PIX 123,456 789 01 FULANO", "PIX FULANO"],
+    ["vírgula e ponto num grupo", "PIX 123.456,789 01 FULANO", "PIX FULANO"],
+    ["x colado nos dígitos", "PIX 123x456x789x01 FULANO", "PIX FULANO"],
+    ["ponto e vírgula entre dígitos", "PIX 123;456;789;01 FULANO", "PIX FULANO"],
+    ["parênteses entre dígitos", "PIX 123(456)789[01] FULANO", "PIX FULANO"],
+    ["ponto médio entre dígitos", "PIX 123·456·789·01 FULANO", "PIX FULANO"],
+    ["separador com espaços em volta", "PIX 123 | 456 | 789 | 01 FULANO", "PIX FULANO"],
+    ["parcial com círculos", "PIX ●●●.456.789-●● FULANO", "PIX FULANO"],
+    ["CNPJ com travessão", "PAGTO 12.345.678/0001–95 LOJA", "PAGTO LOJA"],
+  ])("FFN-T04-CA-22: %s", (_caso, entrada, esperado) => {
+    const saida = limparDescricao(entrada);
+    expect(saida).toBe(esperado);
+    expect(saida).not.toMatch(/456|789|345|678/);
+  });
+
+  it("FFN-T04-CA-22: texto com apóstrofo, mais e vírgula fora de CPF segue legível", () => {
+    expect(limparDescricao("PIX D'AVILA LOJA")).toBe("PIX D'AVILA LOJA");
+    expect(limparDescricao("PAGTO WI+FI 2026-12-19")).toBe("PAGTO WI+FI 2026-12-19");
+    expect(limparDescricao("VALOR 1.234,56, FULANO")).toBe("VALOR 1.234,56, FULANO");
+    expect(limparDescricao("PAGTO 2026-12-19, 1.234,56")).toBe("PAGTO 2026-12-19, 1.234,56");
+  });
+});
+
+describe("FFN-T04-CA-22 — entrada hostil é linear (ciclo 2 do review da B-069)", () => {
+  it.each([
+    ["vírgulas e um x no fim", `${",".repeat(200_000)}x`],
+    ["x e vírgulas", `x${",".repeat(200_000)}x`],
+    ["símbolos entre dígitos", `1${"; ".repeat(100_000)}x`],
+    ["dígitos e símbolos alternados", "1;".repeat(100_000)],
+  ])("FFN-T04-CA-22: %s", (_caso, entrada) => {
+    const inicio = performance.now();
+    limparDescricao(`PIX ${entrada}`);
+    expect(performance.now() - inicio).toBeLessThan(2000);
+  });
+});

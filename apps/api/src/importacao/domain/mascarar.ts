@@ -76,16 +76,25 @@ function mascararGrupos(tokens: string[]): string[] {
 /** Fim de CPF escrito "789/01"; "/" em outro formato (data) não conta, para não juntar data e valor. */
 const FIM_COM_BARRA = /^\d{3}\/\d{2}$/;
 
+/** Valor com vírgula decimal ("1.234,56"): uma vírgula seguida de 1 ou 2 dígitos no fim. */
+const VALOR_DECIMAL = /^[\d.]*,\d{1,2}$/;
+
 /** Token só de dígitos, `.`, `-` e `,` (inclui o "-" solto entre grupos) ou "789/01"; `digitos` pode ser 0. */
 function contarDigitosDeDocumento(token: string): number | null {
-  const sem = FIM_COM_BARRA.test(token) ? token.replace("/", "") : token;
-  // Valor com vírgula decimal ("1.234,56") tem uma só; CPF "123,456,789,01" tem várias.
-  const virgulasDeValor = sem.split(",").length === 2;
+  const comBarra = FIM_COM_BARRA.test(token) ? token.replace("/", "") : token;
+  // Vírgula na ponta ("789-01,") é pontuação do texto, não do número. Laços de índice: o regex `,+$` é quadrático.
+  let ini = 0;
+  let fim = comBarra.length;
+  while (ini < fim && comBarra.charAt(ini) === ",") ini += 1;
+  while (fim > ini && comBarra.charAt(fim - 1) === ",") fim -= 1;
+  const sem = comBarra.slice(ini, fim);
   let digitos = 0;
   for (const c of sem) {
     if (ehDigito(c)) digitos += 1;
-    else if (c !== "." && c !== "-" && (c !== "," || virgulasDeValor)) return null;
+    else if (c !== "." && c !== "-" && c !== ",") return null;
   }
+  // Valor ("1.234,56") não é documento nem soma com a data vizinha; só o que já tem 11 ou 14 dígitos vale ("123.456.789,01").
+  if (VALOR_DECIMAL.test(sem) && digitos !== 11 && digitos !== 14) return null;
   return digitos;
 }
 
@@ -124,14 +133,17 @@ function removerDocumentosEmGrupos(tokens: string[]): string[] {
   return saida;
 }
 
-/** CPF parcial ("***.456.789-**"): token de `*`, dígitos e pontuação com 5+ dígitos some inteiro. */
+/** Caracteres que escondem dígitos de um CPF parcial ("***.456.789-**", "xxx.456.789-xx", "•••"). */
+const MASCARAS = "*xX•●∗";
+
+/** CPF parcial: token de máscara, dígitos e pontuação com 5+ dígitos some inteiro. */
 function removerParciaisComAsterisco(tokens: string[]): string[] {
   return tokens.filter((token) => {
-    if (!token.includes("*")) return true;
+    if (![...token].some((c) => MASCARAS.includes(c))) return true;
     let digitos = 0;
     for (const c of token) {
       if (ehDigito(c)) digitos += 1;
-      else if (c !== "*" && !PONTUACAO.includes(c)) return true;
+      else if (!MASCARAS.includes(c) && !PONTUACAO.includes(c)) return true;
     }
     return digitos < 5;
   });
@@ -143,8 +155,12 @@ function normalizar(texto: string): string {
     .normalize("NFKC")
     .replace(/\p{Cf}/gu, "")
     .replace(/\p{Cc}/gu, " ")
-    .replace(/[:_]/g, " ")
-    .replace(/(\p{L})(?=[\d*])/gu, "$1 ");
+    .replace(/[\p{Pd}\u2212]/gu, "-")
+    .replace(/[:_()[\]{}]/g, " ")
+    // Símbolo entre dígitos (`'`, `+`, `|`, `\`, `;`, `(`, `·`…) separa os grupos de um número; fora deles, o texto fica.
+    .replace(/(?<=\d)\s*[^\p{L}\p{N}\s.,\-/*•●∗]+\s*(?=\d)/gu, " ")
+    // `x` e `X` colados nos dígitos são máscara de CPF parcial, não palavra.
+    .replace(/(?![xX])(\p{L})(?=[\d*])/gu, "$1 ");
 }
 
 /** Varredura única, linear: troca cada trecho numérico (dígitos, `.`, `-`, `/`) conforme o tamanho. */
