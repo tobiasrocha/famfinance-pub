@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.42.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.41.0...v0.42.0) (2026-12-21)
+
+
+### Features
+
+* **importacao:** processar a importacao na fila sem duplicar (FFN-B-066) ([d6fd017](https://github.com/tobiasrocha/famfinance-pub/commit/d6fd01718e404ce4b01af7e740efef2979ab624f))
+* **importacao:** processar a importacao na fila sem duplicar (FFN-B-066) ([d0cbc4a](https://github.com/tobiasrocha/famfinance-pub/commit/d0cbc4a0dbffb3983d065056b10b6d287e194a3f))
+
 ## [0.41.0](https://github.com/tobiasrocha/famfinance-pub/compare/v0.40.0...v0.41.0) (2026-12-20)
 
 
