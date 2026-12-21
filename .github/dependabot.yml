@@ -8,7 +8,17 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
+    # Majors exigem migração (eslint 9+ sem .eslintrc; typescript 6 muda os tipos): viram item de backlog.
+    ignore:
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
+    # init e analyze do CodeQL precisam estar na mesma versão; um PR só para os dois.
+    groups:
+      codeql:
+        patterns: ["github/codeql-action/*"]
