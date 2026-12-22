@@ -66,4 +66,9 @@ export interface RepositorioRetencaoImportacoes {
   ): Promise<{ id: string; familiaId: string; chaveR2: string }[]>;
   /** Idempotente: só atua se a chave ainda estiver preenchida. */
   anularChave(familiaId: string, id: string): Promise<void>;
+  /**
+   * FFN-B-070: `recebida`/`processando` com `criada_em` anterior ao corte viram `erro` e perdem as
+   * transações `nova`. Cross-família de propósito; idempotente. Devolve quantas encerrou.
+   */
+  encerrarPresas(corte: string): Promise<number>;
 }

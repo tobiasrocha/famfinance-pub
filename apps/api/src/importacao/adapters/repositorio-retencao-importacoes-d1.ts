@@ -27,5 +27,27 @@ export function criarRepositorioRetencaoImportacoes(d1: D1Database): Repositorio
         .bind(familiaId, id)
         .run();
     },
+    async encerrarPresas(corte) {
+      // Mesma seleção nos dois comandos, na mesma transação do lote: o DELETE roda antes do UPDATE,
+      // que tira as importações do conjunto. Só linhas "nova"; conciliada ou classificada fica.
+      // `criada_em` é sempre `toISOString()` (UTC, com Z); por isso a comparação de texto vale.
+      const presas = "status IN ('recebida','processando') AND criada_em < ?1";
+      const [, atualizadas] = await d1.batch([
+        d1
+          .prepare(
+            `DELETE FROM transacoes_importadas WHERE status = 'nova'
+               AND importacao_id IN (SELECT id FROM importacoes WHERE ${presas})`,
+          )
+          .bind(corte),
+        d1
+          .prepare(
+            `UPDATE importacoes SET status = 'erro', erros_json = '[{"linha":0,"motivo":"Tempo esgotado."}]',
+               total_linhas = NULL, novas = NULL, duplicadas = NULL
+             WHERE ${presas}`,
+          )
+          .bind(corte),
+      ]);
+      return atualizadas?.meta.changes ?? 0;
+    },
   };
 }

@@ -9,6 +9,7 @@ import { criarArmazenamentoR2 } from "./importacao/adapters/armazenamento-r2";
 import { criarRepositorioRetencaoImportacoes } from "./importacao/adapters/repositorio-retencao-importacoes-d1";
 import { consumirFilaImportacoes } from "./importacao/drivers/consumidor-fila";
 import { apagarArquivosAntigos } from "./importacao/application/apagar-arquivos-antigos";
+import { encerrarImportacoesPresas } from "./importacao/application/encerrar-importacoes-presas";
 import { criarRepositorioRetencaoAcesso } from "./administracao/adapters/repositorio-retencao-acesso";
 import { limparSolicitacoesAcessoAntigas } from "./administracao/application/limpar-solicitacoes-acesso-antigas";
 import { gerarRecorrencias } from "./lancamentos/drivers/recorrencias";
@@ -45,14 +46,21 @@ export default {
             return { apagados };
           });
         } finally {
-          await registrarRotina("retencao_importacoes", async () => {
-            if (!env.DB || !env.ARQUIVOS) throw new Error();
-            return apagarArquivosAntigos(
-              criarRepositorioRetencaoImportacoes(env.DB),
-              criarArmazenamentoR2(env.ARQUIVOS),
-              new Date(),
-            );
-          });
+          try {
+            await registrarRotina("retencao_importacoes", async () => {
+              if (!env.DB || !env.ARQUIVOS) throw new Error();
+              return apagarArquivosAntigos(
+                criarRepositorioRetencaoImportacoes(env.DB),
+                criarArmazenamentoR2(env.ARQUIVOS),
+                new Date(),
+              );
+            });
+          } finally {
+            await registrarRotina("importacoes_presas", async () => {
+              if (!env.DB) throw new Error();
+              return encerrarImportacoesPresas(criarRepositorioRetencaoImportacoes(env.DB), new Date());
+            });
+          }
         }
       }
     }

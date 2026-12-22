@@ -31,10 +31,13 @@ export function criarRepositorioProcessamentoImportacoes(
     },
 
     async gravarTransacoes(familiaId, importacaoId, contaId, linhas) {
+      // Só grava enquanto a importação está "processando": uma entrega paralela atrasada não recria
+      // o parcial que `marcarErro` apagou. O WHERE também evita a ambiguidade de INSERT...SELECT com ON CONFLICT.
       const insere = d1.prepare(
         `INSERT INTO transacoes_importadas
            (id, familia_id, importacao_id, conta_id, data, valor_centavos, descricao, id_banco, chave_duplicidade, status)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'nova')
+         SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'nova'
+          WHERE EXISTS (SELECT 1 FROM importacoes WHERE familia_id = ?2 AND id = ?3 AND status = 'processando')
          ON CONFLICT (familia_id, chave_duplicidade) DO NOTHING`,
       );
       for (let i = 0; i < linhas.length; i += TAMANHO_LOTE) {
@@ -65,13 +68,23 @@ export function criarRepositorioProcessamentoImportacoes(
     async marcarErro(familiaId, id, erros) {
       // Só linha e motivo; o conteúdo da linha nunca é guardado.
       const json = JSON.stringify(erros.slice(0, MAX_ERROS).map(({ linha, motivo }) => ({ linha, motivo })));
-      await d1
-        .prepare(
-          `UPDATE importacoes SET status = 'erro', erros_json = ?3, total_linhas = NULL, novas = NULL, duplicadas = NULL
-           WHERE familia_id = ?1 AND id = ?2 AND status IN ('recebida','processando')`,
-        )
-        .bind(familiaId, id, json)
-        .run();
+      // Um lote é uma transação: o DELETE só vê "erro" se o UPDATE acabou de marcá-lo (importação
+      // já concluída não apaga nada) e só toca linhas "nova"; conciliada ou classificada fica.
+      await d1.batch([
+        d1
+          .prepare(
+            `UPDATE importacoes SET status = 'erro', erros_json = ?3, total_linhas = NULL, novas = NULL, duplicadas = NULL
+             WHERE familia_id = ?1 AND id = ?2 AND status IN ('recebida','processando')`,
+          )
+          .bind(familiaId, id, json),
+        d1
+          .prepare(
+            `DELETE FROM transacoes_importadas
+             WHERE familia_id = ?1 AND importacao_id = ?2 AND status = 'nova'
+               AND (SELECT status FROM importacoes WHERE familia_id = ?1 AND id = ?2) = 'erro'`,
+          )
+          .bind(familiaId, id),
+      ]);
     },
   };
 }
