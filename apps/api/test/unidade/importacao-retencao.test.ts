@@ -25,6 +25,7 @@ function montar(itens: Item[], { r2Falha = [] as string[], anularFalha = false }
       chamadas.anuladas.push(`${familiaId}/${id}`);
       return Promise.resolve();
     },
+    encerrarPresas: () => Promise.resolve(0),
   };
   const armazenamento = {
     apagar(chave: string) {
