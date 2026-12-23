@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.42.2](https://github.com/tobiasrocha/famfinance-pub/compare/v0.42.1...v0.42.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **importacao:** apagar parcial no erro e encerrar importacoes presas (FFN-B-070) ([1d8fc9d](https://github.com/tobiasrocha/famfinance-pub/commit/1d8fc9d78a69b0b68c64c0300ebce33ea902e4ca))
+* **importacao:** apagar parcial no erro e encerrar importacoes presas (FFN-B-070) ([bdfa22e](https://github.com/tobiasrocha/famfinance-pub/commit/bdfa22e79f8c3c894548e85b4abd1dadaeda2134))
+
 ## [0.42.1](https://github.com/tobiasrocha/famfinance-pub/compare/v0.42.0...v0.42.1) (2026-12-21)
 
 
