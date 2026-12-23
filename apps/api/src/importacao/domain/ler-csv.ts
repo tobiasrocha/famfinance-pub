@@ -115,37 +115,55 @@ const recusa = (linha: number, motivo: string): ResultadoLeitura => ({
   erros: [{ linha, motivo }],
 });
 
-export function lerCsv(texto: string): ResultadoLeitura {
-  const linhas = texto.split("\n");
-  const primeira = linhas.findIndex((l) => l.trim() !== "");
-  if (primeira < 0) return recusa(0, ERRO_LAYOUT);
+/** Linhas não vazias com o número (1 em diante), sem criar um vetor: `split("\n")` de 10 MiB de `\n` gera 10 milhões de strings. */
+function* linhasDe(texto: string): Generator<{ numero: number; texto: string }> {
+  let inicio = 0;
+  let numero = 1;
+  while (inicio <= texto.length) {
+    const quebra = texto.indexOf("\n", inicio);
+    const fim = quebra < 0 ? texto.length : quebra;
+    if (fim === inicio) {
+      inicio = fim + 1;
+      numero += 1;
+      continue;
+    }
+    const linha = texto.slice(inicio, fim).replace(/\r$/, "");
+    if (linha.trim() !== "") yield { numero, texto: linha };
+    inicio = fim + 1;
+    numero += 1;
+  }
+}
 
-  const cabecalho = (linhas[primeira] ?? "").replace(/\r$/, "");
-  if (cabecalho.length > MAX_LINHA_CSV) return recusa(primeira + 1, ERRO_LAYOUT);
+export function lerCsv(texto: string): ResultadoLeitura {
+  const linhas = linhasDe(texto);
+  const primeira = linhas.next();
+  if (primeira.done) return recusa(0, ERRO_LAYOUT);
+
+  const { numero: numeroCabecalho, texto: cabecalho } = primeira.value;
+  if (cabecalho.length > MAX_LINHA_CSV) return recusa(numeroCabecalho, ERRO_LAYOUT);
   const separador = contar(cabecalho, ";") >= contar(cabecalho, ",") ? ";" : ",";
   const indices = indicesDoCabecalho(dividir(cabecalho, separador));
-  if (indices === null) return recusa(primeira + 1, ERRO_LAYOUT);
+  if (indices === null) return recusa(numeroCabecalho, ERRO_LAYOUT);
 
   const erros: ErroDeLinha[] = [];
   const transacoes: TransacaoExtrato[] = [];
   let conta: string | null = null;
   const colunas = dividir(cabecalho, separador).length;
 
-  for (let i = primeira + 1; i < linhas.length && erros.length < MAX_ERROS; i += 1) {
-    const bruta = (linhas[i] ?? "").replace(/\r$/, "");
-    if (bruta.trim() === "") continue;
+  for (const { numero, texto: bruta } of linhas) {
+    if (erros.length >= MAX_ERROS) break;
     if (bruta.length > MAX_LINHA_CSV) {
-      erros.push({ linha: i + 1, motivo: ERRO_DESCRICAO_LONGA });
+      erros.push({ linha: numero, motivo: ERRO_DESCRICAO_LONGA });
       continue;
     }
     const campos = dividir(bruta, separador);
     if (campos.length !== colunas) {
-      erros.push({ linha: i + 1, motivo: "Número de colunas diferente do cabeçalho." });
+      erros.push({ linha: numero, motivo: "Número de colunas diferente do cabeçalho." });
       continue;
     }
     if (celula(campos, indices.historico).toUpperCase() === "SALDO DIA") continue;
     conta ??= finalDaConta(celula(campos, indices.conta));
-    const t = converterLinha(campos, indices, i + 1, erros);
+    const t = converterLinha(campos, indices, numero, erros);
     if (t) transacoes.push(t);
     if (transacoes.length > MAX_TRANSACOES) return recusa(0, ERRO_MUITOS_LANCAMENTOS);
   }

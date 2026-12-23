@@ -47,3 +47,6 @@ export const MAX_DESCRICAO_ENTRADA = 2_000;
 /** Teto de uma linha de CSV/TXT; mantém `dividir` e `limparDescricao` baratos num arquivo de uma só linha. */
 export const MAX_LINHA_CSV = 8 * 1024;
 export const ERRO_DESCRICAO_LONGA = "Descrição longa demais.";
+/** Teto do identificador do banco (FITID); bancos reais usam de 10 a 40 caracteres. */
+export const MAX_ID_BANCO = 255;
+export const ERRO_ID_LONGO = "Identificador longo demais.";
