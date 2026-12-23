@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.42.3](https://github.com/tobiasrocha/famfinance-pub/compare/v0.42.2...v0.42.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **importacao:** CPF com numero vizinho e limite de tamanho da descricao (FFN-B-071) ([a4ae042](https://github.com/tobiasrocha/famfinance-pub/commit/a4ae042ad984677868fb1354c710320b4fbf0710))
+* **importacao:** CPF com numero vizinho e limite de tamanho da descricao (FFN-B-071) ([e22522a](https://github.com/tobiasrocha/famfinance-pub/commit/e22522ac015c1d1b571290bc7e0782d7f5101b5c))
+
 ## [0.42.2](https://github.com/tobiasrocha/famfinance-pub/compare/v0.42.1...v0.42.2) (2026-12-22)
 
 
