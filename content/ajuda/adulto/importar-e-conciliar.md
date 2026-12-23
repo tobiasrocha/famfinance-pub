@@ -34,6 +34,7 @@ O FamFinance sugere a categoria. Se estiver errada, escolha a certa: ele aprende
 
 ## Se algo der errado
 - "Não reconhecemos o layout": confira se escolheu o banco certo e tente OFX ou CSV.
+- "Descrição longa demais": a linha indicada tem um texto muito grande; confira o arquivo.
 - Arquivo acima de 10 MB: baixe um período menor.
 - Importar e conciliar precisam de internet; o arquivo escolhido continua na tela até a conexão voltar.
 

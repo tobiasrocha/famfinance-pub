@@ -38,3 +38,12 @@ export const ERRO_MUITOS_LANCAMENTOS = "Arquivo com mais de 50 mil lançamentos.
 
 /** Teto da descrição guardada, igual ao do lançamento manual. */
 export const MAX_DESCRICAO = 200;
+
+/**
+ * Teto da descrição crua, antes de limpar (10 vezes o que se guarda). Acima disso o arquivo é
+ * recusado: cortar o texto cru poderia partir um CPF no meio.
+ */
+export const MAX_DESCRICAO_ENTRADA = 2_000;
+/** Teto de uma linha de CSV/TXT; mantém `dividir` e `limparDescricao` baratos num arquivo de uma só linha. */
+export const MAX_LINHA_CSV = 8 * 1024;
+export const ERRO_DESCRICAO_LONGA = "Descrição longa demais.";

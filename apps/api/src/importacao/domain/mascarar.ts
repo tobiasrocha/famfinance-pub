@@ -103,34 +103,26 @@ const MAX_TOKENS_JANELA = 24;
 
 /**
  * CPF (11) ou CNPJ (14) escrito em grupos separados por espaço e pontuação mista some inteiro,
- * mesmo com número vizinho ("55 123 456 789-01"). Janela limitada: linear no tamanho do texto.
+ * mesmo com número vizinho ("55 123 456 789-01"). Toda janela de 11 ou 14 dígitos é marcada e
+ * a união sai: perde-se o vizinho, nunca sobra pedaço do documento. Linear: n × MAX_TOKENS_JANELA.
  */
 function removerDocumentosEmGrupos(tokens: string[]): string[] {
   const contagem = tokens.map(contarDigitosDeDocumento);
-  const saida: string[] = [];
-  let i = 0;
-  while (i < tokens.length) {
-    let fim = -1;
-    if (contagem[i] !== null && (contagem[i] ?? 0) > 0) {
-      let digitos = 0;
-      let comDigitos = 0;
-      for (let k = i; k < tokens.length && k - i < MAX_TOKENS_JANELA; k += 1) {
-        const n = contagem[k];
-        if (n === null || n === undefined) break;
-        digitos += n;
-        if (n > 0) comDigitos += 1;
-        if (digitos > 14) break;
-        if (n > 0 && comDigitos >= 1 && (digitos === 11 || digitos === 14)) fim = k + 1;
+  const marcado = new Array<boolean>(tokens.length).fill(false);
+  for (let i = 0; i < tokens.length; i += 1) {
+    if ((contagem[i] ?? 0) <= 0) continue;
+    let digitos = 0;
+    for (let k = i; k < tokens.length && k - i < MAX_TOKENS_JANELA; k += 1) {
+      const n = contagem[k];
+      if (n === null || n === undefined) break;
+      digitos += n;
+      if (digitos > 14) break;
+      if (n > 0 && (digitos === 11 || digitos === 14)) {
+        for (let m = i; m <= k; m += 1) marcado[m] = true;
       }
     }
-    if (fim > 0) {
-      i = fim;
-    } else {
-      saida.push(tokens[i] ?? "");
-      i += 1;
-    }
   }
-  return saida;
+  return tokens.filter((_, idx) => !marcado[idx]);
 }
 
 /** Caracteres que escondem dígitos de um CPF parcial ("***.456.789-**", "xxx.456.789-xx", "•••"). */
@@ -151,16 +143,18 @@ function removerParciaisComAsterisco(tokens: string[]): string[] {
 
 /** Sem caracteres invisíveis (Cf), de controle (Cc) nem formas de largura total que escondem dígitos. */
 function normalizar(texto: string): string {
-  return texto
-    .normalize("NFKC")
-    .replace(/\p{Cf}/gu, "")
-    .replace(/\p{Cc}/gu, " ")
-    .replace(/[\p{Pd}\u2212]/gu, "-")
-    .replace(/[:_()[\]{}]/g, " ")
-    // Símbolo entre dígitos (`'`, `+`, `|`, `\`, `;`, `(`, `·`…) separa os grupos de um número; fora deles, o texto fica.
-    .replace(/(?<=\d)\s*[^\p{L}\p{N}\s.,\-/*•●∗]+\s*(?=\d)/gu, " ")
-    // `x` e `X` colados nos dígitos são máscara de CPF parcial, não palavra.
-    .replace(/(?![xX])(\p{L})(?=[\d*])/gu, "$1 ");
+  return (
+    texto
+      .normalize("NFKC")
+      .replace(/\p{Cf}/gu, "")
+      .replace(/\p{Cc}/gu, " ")
+      .replace(/[\p{Pd}\u2212]/gu, "-")
+      .replace(/[:_()[\]{}]/g, " ")
+      // Símbolo entre dígitos (`'`, `+`, `|`, `\`, `;`, `(`, `·`…) separa os grupos de um número; fora deles, o texto fica.
+      .replace(/(?<=\d)\s*[^\p{L}\p{N}\s.,\-/*•●∗]+\s*(?=\d)/gu, " ")
+      // `x` e `X` colados nos dígitos são máscara de CPF parcial, não palavra.
+      .replace(/(?![xX])(\p{L})(?=[\d*])/gu, "$1 ")
+  );
 }
 
 /** Varredura única, linear: troca cada trecho numérico (dígitos, `.`, `-`, `/`) conforme o tamanho. */

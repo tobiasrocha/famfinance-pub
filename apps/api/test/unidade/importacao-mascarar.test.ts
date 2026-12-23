@@ -205,3 +205,42 @@ describe("FFN-T04-CA-22 — entrada hostil é linear (ciclo 2 do review da B-069
     expect(performance.now() - inicio).toBeLessThan(2000);
   });
 });
+
+describe("FFN-T04-CA-25 — CPF em grupos com número vizinho (FFN-B-071)", () => {
+  it.each([
+    ["2 dígitos antes", "PIX 12 529 982 247 25 FULANO"],
+    ["5 dígitos antes", "PIX 12345 529 982 247 25 FULANO"],
+    ["8 dígitos antes", "PIX 12345678 529 982 247 25 FULANO"],
+    ["data antes", "PIX 2026-12-19 529 982 247 25 FULANO"],
+    ["hora antes", "PIX 10:30:00 529 982 247 25 FULANO"],
+    ["número depois", "PIX 529 982 247 25 12345 FULANO"],
+    ["número antes e depois", "PIX 12345 529 982 247 25 12345 FULANO"],
+  ])("FFN-T04-CA-25: %s", (_caso, entrada) => {
+    const saida = limparDescricao(entrada);
+    expect(saida).not.toMatch(/529|982|247/);
+    expect(saida.split(" ")).not.toContain("25");
+    expect(saida.startsWith("PIX")).toBe(true);
+    expect(saida.endsWith("FULANO")).toBe(true);
+  });
+
+  it("FFN-T04-CA-25: valor, data, parcela, ponto e vírgula e texto sem número seguem intactos", () => {
+    expect(limparDescricao("COMPRA R$ 1.234,56 LOJA")).toBe("COMPRA R$ 1.234,56 LOJA");
+    expect(limparDescricao("PAGTO 2026-12-19")).toBe("PAGTO 2026-12-19");
+    expect(limparDescricao("PARC 01/12 LOJA")).toBe("PARC 01/12 LOJA");
+    expect(limparDescricao("LOJA; FILIAL")).toBe("LOJA; FILIAL");
+    expect(limparDescricao("COMPRA SUPERMERCADO CENTRO")).toBe("COMPRA SUPERMERCADO CENTRO");
+  });
+
+  it("FFN-T04-CA-25: tokens longos de dígitos e janelas sobrepostas são lineares", () => {
+    const entradas = [
+      "1 ".repeat(100_000),
+      `${"123 ".repeat(50_000)}25`,
+      "12345678901234567890 ".repeat(20_000),
+    ];
+    for (const entrada of entradas) {
+      const inicio = performance.now();
+      limparDescricao(entrada);
+      expect(performance.now() - inicio).toBeLessThan(2000);
+    }
+  });
+});
