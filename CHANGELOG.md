@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.42.4](https://github.com/tobiasrocha/famfinance-pub/compare/v0.42.3...v0.42.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **importacao:** CPF com simbolo colado, FITID mascarado e leitura sem vetor de linhas (FFN-B-073) ([036f6b1](https://github.com/tobiasrocha/famfinance-pub/commit/036f6b17f207161dc30ae0eecf5846c84edf6cbf))
+* **importacao:** CPF com simbolo colado, FITID mascarado e leitura sem vetor de linhas (FFN-B-073) ([32692c5](https://github.com/tobiasrocha/famfinance-pub/commit/32692c57295b4ce3f6f9d9a47535c860ff0f608a))
+
 ## [0.42.3](https://github.com/tobiasrocha/famfinance-pub/compare/v0.42.2...v0.42.3) (2026-12-23)
 
 
