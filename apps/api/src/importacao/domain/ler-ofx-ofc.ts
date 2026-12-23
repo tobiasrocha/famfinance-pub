@@ -3,10 +3,12 @@ import { dataOfx, valorEmCentavos } from "./converter";
 import { finalDaConta, limparDescricao, mascararIdentificador } from "./mascarar";
 import {
   ERRO_DESCRICAO_LONGA,
+  ERRO_ID_LONGO,
   ERRO_LAYOUT,
   ERRO_MUITOS_LANCAMENTOS,
   MAX_DESCRICAO_ENTRADA,
   MAX_ERROS,
+  MAX_ID_BANCO,
   MAX_TRANSACOES,
   type ErroDeLinha,
   type ResultadoLeitura,
@@ -36,6 +38,17 @@ function lerMarca(texto: string, inicio: number): Marca | null {
   return null;
 }
 
+/** Só estas tags são lidas; guardar as demais deixaria um arquivo de tags distintas inflar a memória. */
+const CAMPOS_USADOS = new Set([
+  "DTPOSTED",
+  "TRNAMT",
+  "MEMO",
+  "NAME",
+  "CHECKNUM",
+  "CHKNUM",
+  "FITID",
+]);
+
 class Lancamento {
   campos = new Map<string, string>();
   constructor(readonly linha: number) {}
@@ -51,6 +64,11 @@ function converter(l: Lancamento, erros: ErroDeLinha[]): TransacaoExtrato | null
     erros.push({ linha: l.linha, motivo: ERRO_DESCRICAO_LONGA });
     return null;
   }
+  const fitid = l.campos.get("FITID") ?? "";
+  if (fitid.length > MAX_ID_BANCO) {
+    erros.push({ linha: l.linha, motivo: ERRO_ID_LONGO });
+    return null;
+  }
   if (data === null || valor === null) return null;
   const documento = l.campos.get("CHECKNUM") ?? l.campos.get("CHKNUM") ?? "";
   return {
@@ -58,7 +76,7 @@ function converter(l: Lancamento, erros: ErroDeLinha[]): TransacaoExtrato | null
     valorCentavos: valor,
     descricao: limparDescricao(memo),
     documento: documento === "" ? null : mascararIdentificador(documento),
-    idBanco: mascararIdentificador(l.campos.get("FITID") ?? ""),
+    idBanco: limparDescricao(fitid).replace(/\s+/g, "") || null,
   };
 }
 
@@ -92,9 +110,12 @@ export function lerOfxOfc(texto: string): ResultadoLeitura {
       fechar();
       if (!marca.fecha) atual = new Lancamento(linha);
     } else if (!marca.fecha) {
-      const valor = texto.slice(marca.fim, fimValor).trim();
-      if (atual !== null && !atual.campos.has(marca.nome)) atual.campos.set(marca.nome, valor);
-      if (marca.nome === "ACCTID" && conta === null) conta = finalDaConta(valor);
+      if (atual !== null && CAMPOS_USADOS.has(marca.nome) && !atual.campos.has(marca.nome)) {
+        atual.campos.set(marca.nome, texto.slice(marca.fim, fimValor).trim());
+      }
+      if (marca.nome === "ACCTID" && conta === null) {
+        conta = finalDaConta(texto.slice(marca.fim, fimValor).trim());
+      }
     }
     i = proximo;
   }

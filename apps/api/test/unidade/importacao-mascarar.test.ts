@@ -244,3 +244,105 @@ describe("FFN-T04-CA-25 — CPF em grupos com número vizinho (FFN-B-071)", () =
     }
   });
 });
+
+describe("FFN-T04-CA-32 — símbolo colado no CPF em grupos", () => {
+  const CPF_GRUPOS = [
+    "PIX '529 982 247 25'",
+    'PIX "529 982 247 25"',
+    "PIX $529 982 247 25",
+    "PIX +529 982 247 25",
+    "PIX 529 982 247 25!",
+    "PIX 529 982 247 25?",
+    "PIX 529 982 247 25'",
+    "PIX 529 982 247 25%",
+    "PIX 529 982 247 25ª",
+    "'529 982 247 25' JOAO",
+    "529 982 247 25ª",
+  ];
+
+  it.each(CPF_GRUPOS)("FFN-T04-CA-32: %s não deixa dígito do CPF", (descricao) => {
+    const limpo = limparDescricao(descricao);
+    expect(limpo).not.toMatch(/\d/);
+    expect(limpo).not.toContain("247");
+  });
+
+  it("FFN-T04-CA-32: o resto do texto continua legível", () => {
+    expect(limparDescricao("PIX '529 982 247 25' JOAO")).toContain("JOAO");
+  });
+
+  it.each([
+    ["R$ 1.234,56", "R$ 1.234,56"],
+    ["2026-12-19", "2026-12-19"],
+    ["PARC 01/12", "PARC 01/12"],
+    ["LOJA; FILIAL", "LOJA; FILIAL"],
+    ["PIX 12ª via", "PIX 12a via"],
+    ["MERCADO CENTRAL", "MERCADO CENTRAL"],
+  ])("FFN-T04-CA-32: preserva %s", (entrada, esperado) => {
+    expect(limparDescricao(entrada)).toBe(esperado);
+  });
+
+  it("FFN-T04-CA-32: 50 mil tokens de símbolo são lidos em tempo linear", () => {
+    const inicio = performance.now();
+    limparDescricao(`PIX ${"'529 ".repeat(50_000)}`);
+    expect(performance.now() - inicio).toBeLessThan(2000);
+  });
+});
+
+describe("FFN-T04-CA-32 — segunda rodada do revisor", () => {
+  const CASOS = [
+    "PIX 529 982 247 25-JOAO",
+    "PIX JOAO-529 982 247 25",
+    "PIX 529 982 247 25!JOAO",
+    "PIX 529 982 247 25'JOAO",
+    "PIX 529 982 247 25x",
+    "PIX x529 982 247 25",
+    "PIX 529 982 247/25!",
+    "PIX 529 982 '247/25",
+    "PIX 529 982 247 25#",
+    "PIX @529 982 247 25",
+    "PIX 529 982 247 25&",
+    "PIX =529 982 247 25",
+    "PIX <529 982 247 25>",
+    "PIX (529 982 247 25",
+  ];
+
+  it.each(CASOS)("FFN-T04-CA-32: %s não deixa dígito do CPF", (descricao) => {
+    const limpo = limparDescricao(descricao);
+    expect(limpo).not.toContain("982");
+    expect(limpo).not.toContain("247");
+    expect(limpo).not.toMatch(/\b25\b/);
+  });
+
+  it.each([
+    ["xxx.456.789-xx", ""],
+    ["***.456.789-**", ""],
+    ["R$ 1.234,56", "R$ 1.234,56"],
+    ["2026-12-19", "2026-12-19"],
+    ["PARC 01/12", "PARC 01/12"],
+    ["LOJA; FILIAL", "LOJA; FILIAL"],
+    ["COCA-COLA", "COCA-COLA"],
+  ])("FFN-T04-CA-32: preserva %s", (entrada, esperado) => {
+    expect(limparDescricao(entrada)).toBe(esperado);
+  });
+});
+
+describe("FFN-T04-CA-32 — terceira rodada (regra estrutural)", () => {
+  it.each([
+    "PIX-529 982 247 25",
+    "MAX-529 982 247 25",
+    "PIX 529 982 247 25-XAVIER",
+    "PIX$529 982 247 25",
+    "PIX 529 982 247 25.JOAO",
+    "PIX/529 982 247 25",
+    "JOAO.529 982 247 25",
+  ])("FFN-T04-CA-32: %s não deixa dígito do CPF", (descricao) => {
+    expect(limparDescricao(descricao)).not.toMatch(/\d/);
+  });
+
+  it("FFN-T04-CA-32: 200 mil tokens a-1, 1-a e x1 em descrições de 2.000 caracteres, em tempo linear", () => {
+    const bloco = "a-1 1-a x1 ".repeat(182);
+    const inicio = performance.now();
+    for (let i = 0; i < 200_000 / (3 * 182); i += 1) limparDescricao(bloco);
+    expect(performance.now() - inicio).toBeLessThan(2000);
+  });
+});

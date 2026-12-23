@@ -79,15 +79,21 @@ const FIM_COM_BARRA = /^\d{3}\/\d{2}$/;
 /** Valor com vírgula decimal ("1.234,56"): uma vírgula seguida de 1 ou 2 dígitos no fim. */
 const VALOR_DECIMAL = /^[\d.]*,\d{1,2}$/;
 
+/** Tudo que não é dígito na ponta ("PIX-529", "25-XAVIER", "$529", "'247/25!") não é do número; aparado para não quebrar a janela do CPF. Laço de índice, sem regex de cauda. */
+function aparar(token: string): string {
+  let ini = 0;
+  let fim = token.length;
+  while (ini < fim && !ehDigito(token.charAt(ini))) ini += 1;
+  while (fim > ini && !ehDigito(token.charAt(fim - 1))) fim -= 1;
+  return token.slice(ini, fim);
+}
+
 /** Token só de dígitos, `.`, `-` e `,` (inclui o "-" solto entre grupos) ou "789/01"; `digitos` pode ser 0. */
 function contarDigitosDeDocumento(token: string): number | null {
-  const comBarra = FIM_COM_BARRA.test(token) ? token.replace("/", "") : token;
-  // Vírgula na ponta ("789-01,") é pontuação do texto, não do número. Laços de índice: o regex `,+$` é quadrático.
-  let ini = 0;
-  let fim = comBarra.length;
-  while (ini < fim && comBarra.charAt(ini) === ",") ini += 1;
-  while (fim > ini && comBarra.charAt(fim - 1) === ",") fim -= 1;
-  const sem = comBarra.slice(ini, fim);
+  const aparado = aparar(token);
+  // Sem dígito: só "-", "." e "," soltos (separador entre grupos) contam 0; letra ou símbolo quebram a janela.
+  if (aparado === "") return /^[.\-,]*$/.test(token) ? 0 : null;
+  const sem = FIM_COM_BARRA.test(aparado) ? aparado.replace("/", "") : aparado;
   let digitos = 0;
   for (const c of sem) {
     if (ehDigito(c)) digitos += 1;
