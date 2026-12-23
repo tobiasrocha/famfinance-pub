@@ -2,9 +2,12 @@
 import { dataCsv, valorEmCentavos } from "./converter";
 import { finalDaConta, limparDescricao, mascararIdentificador } from "./mascarar";
 import {
+  ERRO_DESCRICAO_LONGA,
   ERRO_LAYOUT,
   ERRO_MUITOS_LANCAMENTOS,
+  MAX_DESCRICAO_ENTRADA,
   MAX_ERROS,
+  MAX_LINHA_CSV,
   MAX_TRANSACOES,
   type ErroDeLinha,
   type ResultadoLeitura,
@@ -87,6 +90,11 @@ function converterLinha(
   numero: number,
   erros: ErroDeLinha[],
 ): TransacaoExtrato | null {
+  const historico = celula(campos, indices.historico);
+  if (historico.length > MAX_DESCRICAO_ENTRADA) {
+    erros.push({ linha: numero, motivo: ERRO_DESCRICAO_LONGA });
+    return null;
+  }
   const data = dataCsv(celula(campos, indices.data));
   const valor = valorComSentido(campos, indices);
   if (data === null) erros.push({ linha: numero, motivo: "Data inválida." });
@@ -96,7 +104,7 @@ function converterLinha(
   return {
     data,
     valorCentavos: valor,
-    descricao: limparDescricao(celula(campos, indices.historico)),
+    descricao: limparDescricao(historico),
     documento: documento === "" ? null : mascararIdentificador(documento),
     idBanco: null,
   };
@@ -113,6 +121,7 @@ export function lerCsv(texto: string): ResultadoLeitura {
   if (primeira < 0) return recusa(0, ERRO_LAYOUT);
 
   const cabecalho = (linhas[primeira] ?? "").replace(/\r$/, "");
+  if (cabecalho.length > MAX_LINHA_CSV) return recusa(primeira + 1, ERRO_LAYOUT);
   const separador = contar(cabecalho, ";") >= contar(cabecalho, ",") ? ";" : ",";
   const indices = indicesDoCabecalho(dividir(cabecalho, separador));
   if (indices === null) return recusa(primeira + 1, ERRO_LAYOUT);
@@ -125,6 +134,10 @@ export function lerCsv(texto: string): ResultadoLeitura {
   for (let i = primeira + 1; i < linhas.length && erros.length < MAX_ERROS; i += 1) {
     const bruta = (linhas[i] ?? "").replace(/\r$/, "");
     if (bruta.trim() === "") continue;
+    if (bruta.length > MAX_LINHA_CSV) {
+      erros.push({ linha: i + 1, motivo: ERRO_DESCRICAO_LONGA });
+      continue;
+    }
     const campos = dividir(bruta, separador);
     if (campos.length !== colunas) {
       erros.push({ linha: i + 1, motivo: "Número de colunas diferente do cabeçalho." });

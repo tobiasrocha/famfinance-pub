@@ -2,8 +2,10 @@
 import { dataOfx, valorEmCentavos } from "./converter";
 import { finalDaConta, limparDescricao, mascararIdentificador } from "./mascarar";
 import {
+  ERRO_DESCRICAO_LONGA,
   ERRO_LAYOUT,
   ERRO_MUITOS_LANCAMENTOS,
+  MAX_DESCRICAO_ENTRADA,
   MAX_ERROS,
   MAX_TRANSACOES,
   type ErroDeLinha,
@@ -44,12 +46,17 @@ function converter(l: Lancamento, erros: ErroDeLinha[]): TransacaoExtrato | null
   const valor = valorEmCentavos(l.campos.get("TRNAMT") ?? "");
   if (data === null) erros.push({ linha: l.linha, motivo: "Data do lançamento inválida." });
   if (valor === null) erros.push({ linha: l.linha, motivo: "Valor do lançamento inválido." });
+  const memo = l.campos.get("MEMO") || l.campos.get("NAME") || "";
+  if (memo.length > MAX_DESCRICAO_ENTRADA) {
+    erros.push({ linha: l.linha, motivo: ERRO_DESCRICAO_LONGA });
+    return null;
+  }
   if (data === null || valor === null) return null;
   const documento = l.campos.get("CHECKNUM") ?? l.campos.get("CHKNUM") ?? "";
   return {
     data,
     valorCentavos: valor,
-    descricao: limparDescricao(l.campos.get("MEMO") || l.campos.get("NAME") || ""),
+    descricao: limparDescricao(memo),
     documento: documento === "" ? null : mascararIdentificador(documento),
     idBanco: mascararIdentificador(l.campos.get("FITID") ?? ""),
   };
