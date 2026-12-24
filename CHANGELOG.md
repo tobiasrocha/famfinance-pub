@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.42.5](https://github.com/tobiasrocha/famfinance-pub/compare/v0.42.4...v0.42.5) (2026-12-24)
+
+
+### Bug Fixes
+
+* **importacao:** cartao com prefixo colado, FITID sem regressao e texto do token preservado (FFN-B-074) ([afbdcec](https://github.com/tobiasrocha/famfinance-pub/commit/afbdcec927be154849c1c8701ccd3ccc33e2affc))
+* **importacao:** cartao com prefixo colado, FITID sem regressao e texto do token preservado (FFN-B-074) ([8a48fc7](https://github.com/tobiasrocha/famfinance-pub/commit/8a48fc7378d8134c9aee7cf54eb398022e798781))
+
 ## [0.42.4](https://github.com/tobiasrocha/famfinance-pub/compare/v0.42.3...v0.42.4) (2026-12-23)
 
 
