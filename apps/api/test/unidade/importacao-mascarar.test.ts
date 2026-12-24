@@ -346,3 +346,42 @@ describe("FFN-T04-CA-32 — terceira rodada (regra estrutural)", () => {
     expect(performance.now() - inicio).toBeLessThan(2000);
   });
 });
+
+describe("FFN-T04-CA-36 — cartão com prefixo colado", () => {
+  it.each([
+    "CARTAO-1234 5678 9012 3456",
+    "CARTAO*1234 5678 9012 3456",
+    "CARTAO1234 5678 9012 3456",
+  ])("FFN-T04-CA-36: %s sai com no máximo 4 dígitos e CARTAO legível", (descricao) => {
+    const saida = limparDescricao(descricao);
+    expect(saida).toContain("CARTAO");
+    expect(saida.replace(/\D/g, "")).toBe("3456");
+  });
+
+  it.each([
+    ["PARC 01/12", "PARC 01/12"],
+    ["R$ 1.234,56", "R$ 1.234,56"],
+    ["2026-12-19", "2026-12-19"],
+    ["PARC1 2026-12-19 1234 5678 90", "PARC 1 2026-12-19 7890"],
+  ])("FFN-T04-CA-36: preserva %s", (entrada, esperado) => {
+    expect(limparDescricao(entrada)).toBe(esperado);
+  });
+
+  it("FFN-T04-CA-36: decisão 2, letra colada ao número já separa o grupo e só os 4 últimos ficam", () => {
+    expect(limparDescricao("LOJA2 10 20 30 40")).toBe("LOJA 3040");
+  });
+});
+
+describe("FFN-T04-CA-37 — texto do token marcado como documento", () => {
+  it("FFN-T04-CA-37: mantém só o prefixo e o sufixo não numéricos", () => {
+    expect(limparDescricao("SAQUE 24H AG-1234 CC-56789")).toBe("SAQUE H AG- CC-");
+    expect(limparDescricao("PIX-529 982 247 25")).toBe("PIX-");
+  });
+
+  it.each(["PIX-529 982 247 25", "PIX 529 982 247 25-XAVIER", "JOAO.529 982 247 25"])(
+    "FFN-T04-CA-37: %s não deixa dígito do documento",
+    (descricao) => {
+      expect(limparDescricao(descricao)).not.toMatch(/\d/);
+    },
+  );
+});

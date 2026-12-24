@@ -46,24 +46,46 @@ function fimDoTrecho(texto: string, inicio: number): number {
   }
 }
 
+/** Tudo que não é dígito na ponta ("PIX-529", "25-XAVIER", "$529", "'247/25!") não é do número; aparado para não quebrar a janela do CPF. Laço de índice, sem regex de cauda. */
+function aparar(token: string): string {
+  let ini = 0;
+  let fim = token.length;
+  while (ini < fim && !ehDigito(token.charAt(ini))) ini += 1;
+  while (fim > ini && !ehDigito(token.charAt(fim - 1))) fim -= 1;
+  return token.slice(ini, fim);
+}
+
 function soDigitosCurtos(token: string): boolean {
   return token.length >= 1 && token.length <= 4 && token.replace(SO_DIGITOS, "") === token;
 }
 
-/** Segunda passada: 3 ou mais grupos de até 4 dígitos separados por espaço (cartão, CPF) somando 9+. */
+/** Prefixo e sufixo não numéricos do token (o que `aparar` tira das pontas); vazio se não há dígito. */
+function pontasSemDigito(token: string): { prefixo: string; sufixo: string } {
+  const miolo = aparar(token);
+  if (miolo === "") return { prefixo: "", sufixo: "" };
+  const ini = token.indexOf(miolo);
+  return { prefixo: token.slice(0, ini), sufixo: token.slice(ini + miolo.length) };
+}
+
+/**
+ * Segunda passada: 3 ou mais grupos de até 4 dígitos separados por espaço (cartão, CPF) somando 9+.
+ * O token é aparado ("CARTAO-1234" conta); o prefixo do primeiro token fica, os dígitos viram os 4 últimos.
+ */
 function mascararGrupos(tokens: string[]): string[] {
   const saida: string[] = [];
   let i = 0;
   while (i < tokens.length) {
     let fim = i;
     let total = 0;
-    while (fim < tokens.length && soDigitosCurtos(tokens[fim] ?? "")) {
-      total += (tokens[fim] ?? "").length;
+    while (fim < tokens.length && soDigitosCurtos(aparar(tokens[fim] ?? ""))) {
+      total += aparar(tokens[fim] ?? "").length;
       fim += 1;
     }
     if (fim - i >= 3 && total >= 9) {
-      const mascarado = mascararNumero(tokens.slice(i, fim).join(""));
-      if (mascarado !== "") saida.push(mascarado);
+      const grupo = tokens.slice(i, fim).map(aparar).join("");
+      const mascarado = mascararNumero(grupo);
+      const texto = pontasSemDigito(tokens[i] ?? "").prefixo + mascarado;
+      if (texto !== "") saida.push(texto);
       i = fim;
     } else {
       saida.push(tokens[i] ?? "");
@@ -78,15 +100,6 @@ const FIM_COM_BARRA = /^\d{3}\/\d{2}$/;
 
 /** Valor com vírgula decimal ("1.234,56"): uma vírgula seguida de 1 ou 2 dígitos no fim. */
 const VALOR_DECIMAL = /^[\d.]*,\d{1,2}$/;
-
-/** Tudo que não é dígito na ponta ("PIX-529", "25-XAVIER", "$529", "'247/25!") não é do número; aparado para não quebrar a janela do CPF. Laço de índice, sem regex de cauda. */
-function aparar(token: string): string {
-  let ini = 0;
-  let fim = token.length;
-  while (ini < fim && !ehDigito(token.charAt(ini))) ini += 1;
-  while (fim > ini && !ehDigito(token.charAt(fim - 1))) fim -= 1;
-  return token.slice(ini, fim);
-}
 
 /** Token só de dígitos, `.`, `-` e `,` (inclui o "-" solto entre grupos) ou "789/01"; `digitos` pode ser 0. */
 function contarDigitosDeDocumento(token: string): number | null {
@@ -128,7 +141,14 @@ function removerDocumentosEmGrupos(tokens: string[]): string[] {
       }
     }
   }
-  return tokens.filter((_, idx) => !marcado[idx]);
+  // Do token marcado sobra só o texto das pontas ("PIX-", "AG-", "H"), nunca dígito.
+  return tokens.flatMap((token, idx) => {
+    if (!marcado[idx]) return [token];
+    const { prefixo, sufixo } = pontasSemDigito(token);
+    // Pontuação solta ("," depois do CPF) não é texto da descrição; só ponta com letra volta.
+    const texto = [prefixo, sufixo].filter((ponta) => /\p{L}/u.test(ponta)).join("");
+    return texto === "" ? [] : [texto];
+  });
 }
 
 /** Caracteres que escondem dígitos de um CPF parcial ("***.456.789-**", "xxx.456.789-xx", "•••"). */
