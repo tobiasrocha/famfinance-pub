@@ -111,6 +111,26 @@ describe("FFN-T04-CA-33 — FITID mascarado e limitado", () => {
   });
 });
 
+describe("FFN-T04-CA-35 — FITID não regride com o CPF em grupos", () => {
+  it.each(["529 982 PIX 247 25", "529 982 247,25", "529 98x2 47 25", "529 982 247 25"])(
+    "FFN-T04-CA-35: FITID %s sai nulo ou com no máximo 4 dígitos",
+    (fitid) => {
+      const r = lerExtrato("ofx", bytes(ofxComFitid(fitid)));
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      const id = r.extrato.transacoes[0]?.idBanco ?? "";
+      expect(id.replace(/\D/g, "").length).toBeLessThanOrEqual(4);
+    },
+  );
+
+  it("FFN-T04-CA-35: FITID comum continua igual", () => {
+    for (const fitid of ["2345", "ABC123"]) {
+      const r = lerExtrato("ofx", bytes(ofxComFitid(fitid)));
+      expect(r.ok && r.extrato.transacoes[0]?.idBanco).toBe(fitid);
+    }
+  });
+});
+
 describe("FFN-T04-CA-34 — arquivo hostil de 10 MiB", () => {
   const TAMANHO = 10 * 1024 * 1024;
 

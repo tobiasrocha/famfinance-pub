@@ -76,7 +76,7 @@ function converter(l: Lancamento, erros: ErroDeLinha[]): TransacaoExtrato | null
     valorCentavos: valor,
     descricao: limparDescricao(memo),
     documento: documento === "" ? null : mascararIdentificador(documento),
-    idBanco: limparDescricao(fitid).replace(/\s+/g, "") || null,
+    idBanco: mascararIdentificador(limparDescricao(fitid).replace(/\s+/g, "")),
   };
 }
 
